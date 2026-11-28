@@ -464,7 +464,7 @@ function tpLinkWa850ProductData(i, pages) {
   if (has(/push of Range Extender button/i)) pros.push('A dedicated Range Extender button supports push-button setup.');
   const cons = [];
   if (has(/2\.4\s*(?:~|to|-)\s*2\.4835\s*GHz/i) && has(/IEEE 802\.11n/i)) cons.push('The published wireless specification is 2.4 GHz 802.11b/g/n; it does not list 5 GHz Wi-Fi.');
-  if (has(/1\s*x\s*10\s*\/\s*100\s*Mbps\s*Ethernet Port/i)) cons.push('The Ethernet connection is 10/100 Mbps, not Gigabit Ethernet.');
+  if (has(/1\s*x\s*10\s*\/\s*100\s*Mbps\s*Ethernet Port/i)) cons.push('The Ethernet port is limited to 10/100 Mbps rather than Gigabit Ethernet.');
   const whatItDoes = has(/connects to your router wirelessly, strengthening and expanding its signal/i)
     ? 'The TL-WA850RE connects wirelessly to an existing router and extends its 2.4 GHz Wi-Fi coverage into areas with a weaker signal.'
     : 'The TL-WA850RE is a plug-in Wi-Fi range extender designed to extend an existing wireless network.';
