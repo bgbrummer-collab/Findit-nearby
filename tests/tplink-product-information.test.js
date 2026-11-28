@@ -28,7 +28,7 @@ test('TP-Link TL-WA850RE Product Information uses exact manufacturer facts and s
  });
  const response=await worker.fetch(new Request('https://findit.test/api/product-insights',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({identification:{brand:'TP-Link',model:'TL-WA850RE',name:'TP-Link TL-WA850RE Wi-Fi range extender',object:'Wi-Fi range extender',category:'electronics',searchQuery:'TP-Link TL-WA850RE Wi-Fi range extender'}})}),{});
  const data=await response.json();
- assert.equal(data.researched,true);
+ assert.equal(data.researched,true,JSON.stringify(data));
  assert.match(data.whatItDoes,/extends its 2.4 GHz Wi-Fi coverage/i);
  assert.ok(data.pros.some(x=>/Tether app/i.test(x)));
  assert.ok(data.pros.some(x=>/Ethernet port/i.test(x)));
