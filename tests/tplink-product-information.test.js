@@ -35,7 +35,7 @@ test('TP-Link TL-WA850RE Product Information uses exact manufacturer facts and s
  assert.ok(data.pros.some(x=>/Tether app/i.test(x)),JSON.stringify(data.pros));
  assert.ok(data.pros.length>=3,JSON.stringify(data.pros));
  assert.ok(data.pros.some(x=>/Ethernet port/i.test(x)));
- assert.ok(data.cons.some(x=>/does not list 5 GHz/i.test(x)));
+ assert.ok(data.cons.some(x=>/does not provide 5 GHz/i.test(x)));
  assert.ok(data.cons.some(x=>x.includes('10/100 Mbps')));
  assert.match(data.bestFor,/2.4 GHz Wi-Fi router signal/i);
  assert.match(data.standOut,/signal-strength lights|Tether app/i);
