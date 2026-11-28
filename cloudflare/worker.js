@@ -241,7 +241,7 @@ async function handleProductInfo(request,preparedPages=null){
  const bestFor=tpLinkWa850?'Homes or small offices where a 2.4 GHz Wi-Fi router signal does not reach a room reliably, and where a wired device needs a Wi-Fi bridge.':'';
  const standOut=tpLinkWa850?(pros.find(s=>/signal-strength lights/i.test(s))||pros.find(s=>/Tether app/i.test(s))||'The official specification lists Range Extender and Access Point modes.'):'';
  const valueVerdict=tpLinkWa850?'A basic Wi-Fi 4 extender: its 2.4 GHz 802.11b/g/n radio and 10/100 Mbps Ethernet port are not a match for 5 GHz or Gigabit networking. Check the hardware revision on your label before relying on version-specific support.':'';
- return json({researched:Boolean(whatItDoes||specifications.length),whatItDoes,pros,cons,specifications,compatibility,claimEvidence,includedItems,variants,bestFor:'',standOut:'',valueVerdict:'',sources:evidence.map(p=>p.source),sourceChecks,researchMethod:'Fetched exact-product page descriptions',checkedAt:new Date().toISOString(),message:whatItDoes?'Product facts are quoted from matching product-page descriptions.':'No trustworthy exact-product description was found. FindIt will not guess.'});
+ return json({researched:Boolean(whatItDoes||specifications.length),whatItDoes,pros,cons,specifications,compatibility,claimEvidence,includedItems,variants,bestFor,standOut,valueVerdict,sources:evidence.map(p=>p.source),sourceChecks,researchMethod:'Fetched exact-product page descriptions',checkedAt:new Date().toISOString(),message:whatItDoes?'Product facts are quoted from matching product-page descriptions.':'No trustworthy exact-product description was found. FindIt will not guess.'});
 }
 
 const inFlightCommerce=new Map();
