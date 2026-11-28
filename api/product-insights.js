@@ -27,11 +27,11 @@ const STOP = new Set(['the','and','for','with','from','this','that','new','produ
 const toks = v => [...new Set(norm(v).split(' ').filter(x => x.length > 2 && !STOP.has(x)))];
 const JUNK = /\b(shipping|delivery|refund|return policy|checkout|seller review|customer service|cookie policy|privacy policy|cookies?|identity verification|federal law|sign in|log in|login|newsletter|loyalty|rewards|menu|where to buy|our story|press coverage|featured products|top sellers|view all|provide our products and services|recommendations|engage with our site)\b/i;
 const BLOCKPAGE = /\b(captcha|robot or human|verify you are human|are you a human|access denied|access blocked|security check|challenge page|temporarily blocked|request blocked|unusual traffic|enable javascript and cookies|page maybe requiring captcha|forbidden)\b/i;
-const DETAIL = /\b(designed|formulated|features?|includes?|contains?|provides?|helps?|offers?|made|uses?|supports?|compatible|connects?|records?|recording|streaming|podcast|gaming|calls?|noise|monitoring|cardioid|sampling|frequency|battery|bluetooth|wireless|usb|plug.?and.?play|soft|strong|absorb|ply|rolls?|cushion|leather|rubber|variable speed|drilling|scientific|statistics|fraction|moistur|detang|frizz)\b/i;
+const DETAIL = /\b(designed|formulated|features?|includes?|contains?|provides?|helps?|offers?|made|uses?|supports?|compatible|connects?|records?|recording|streaming|podcast|gaming|calls?|noise|monitoring|cardioid|sampling|frequency|battery|bluetooth|wireless|usb|ethernet|signal|range extender|access point|plug.?and.?play|soft|strong|absorb|ply|rolls?|cushion|leather|rubber|variable speed|drilling|scientific|statistics|fraction|moistur|detang|frizz)\b/i;
 const DISPLAY_JUNK = /accessible version|data-testid|picturehighquality|!\s*image\s*\d+|encrypted-tbn\d*\.gstatic\.com|faviconv2|^\s*title\s*:|^\s*home\s*\/.*collections?|find out where .{0,80} products? (?:are )?sold|for best results\s*,?\s*use with|\bsrc\s*=|\bhref\s*=|\balt\s*=|\bclass\s*=|\bstyle\s*=|javascript:|webpack|aria-|\bhttps?:\/\/|\\[nrt]|<[^>]+>/i;
 const NEGATIVE_FACT = /static noise|background noise|breaks?|broke|broken|stability issues?|unstable|\bissues?\b|\bproblems?\b|drawback|limitation|difficult|tricky|struggle|\bpoor\b|\bweak\b|fragile|hiss|crackle|distortion|latency|may not|cannot|doesn.t|does not|requires?|not included|sold separately|only compatible|\bheavy\b|bulky|short battery|\blimited\b|warning|not suitable|disappoint|inconsistent|fragrance|sensitive/i;
 const POSITIVE_FACT = /plug.?and.?play|compatible|clear|cardioid|noise cancel|monitor|gain|stand|adapter|ethernet|signal indicator|range extender|access point|300.?mbps|durab|soft|strong|absorb|moistur|detang|frizz|shine|manageab|cushion|battery|wireless|bluetooth|usb|easy|support|adjustable|portable|reliable|quality|stream|record|included|includes?|fast|comfort|protect|capacity|variable speed|leather|rubber|structured|construction|forward|reverse|control|scientific|fraction|statistics|calculation|function|two.?ply|2.?ply|rolls?/i;
-const PURPOSE_FACT = /\b(is|are|designed|made|used|helps?|provides?|formulated|records?|recording|streaming|connects?|supports?|for voice|for gaming|for calls?|for podcast|for household|for bathroom|for school|for drilling|for listening)\b/i;
+const PURPOSE_FACT = /\b(is|are|designed|made|used|helps?|provides?|formulated|records?|recording|streaming|connects?|supports?|boosts?|extends?|range extender|wireless signal|for voice|for gaming|for calls?|for podcast|for household|for bathroom|for school|for drilling|for listening)\b/i;
 
 function identity(b = {}) {
   const i = b.identification || b;
@@ -442,29 +442,29 @@ function tpLinkWa850ProductData(i, pages) {
   const brand = norm(i.brand).replace(/-/g, ' ');
   const identity = norm([i.model, i.name, i.searchQuery].join(' '));
   if (!/^(?:tp link|tplink)$/.test(brand) || !/tl wa850re/.test(identity)) return null;
-  const page = (pages || []).find(p => /(^|\\.)tp-link\\.com$/i.test(new URL(p.url).hostname) && /tl wa850re/i.test(p.title + ' ' + p.text));
+  const page = (pages || []).find(p => /(^|\.)tp-link\.com$/i.test(new URL(p.url).hostname) && /tl wa850re/i.test(p.title + ' ' + p.text));
   if (!page) return null;
   const text = String(page.text || '');
   const has = re => re.test(text);
   const sourceUrl = page.url;
   const specifications = [];
   const addSpec = (name, value, re) => { if (has(re)) specifications.push({ name, value, sourceUrl }); };
-  addSpec('Wireless standard', 'IEEE 802.11b/g/n (Wi-Fi 4)', /IEEE 802\\.11n[\\s\\S]{0,80}IEEE 802\\.11g[\\s\\S]{0,80}IEEE 802\\.11b/i);
-  addSpec('Wireless frequency', '2.4–2.4835 GHz', /2\\.4\\s*(?:~|to|-)\\s*2\\.4835\\s*GHz/i);
-  addSpec('Maximum signal rate', 'Up to 300 Mbps (dynamic; actual throughput varies)', /300\\s*Mbps/i);
-  addSpec('Operating modes', 'Range Extender / Access Point', /Range Extender\\s*\\/\\s*Access Point/i);
-  addSpec('Ethernet port', '1 × 10/100 Mbps RJ45', /1\\s*x\\s*10\\s*\\/\\s*100\\s*Mbps\\s*Ethernet Port/i);
-  addSpec('Power consumption', 'About 3 W maximum', /about\\s*3\\s*W/i);
-  addSpec('Dimensions', '110.0 × 65.8 × 75.2 mm', /110\\.0\\s*x\\s*65\\.8\\s*x\\s*75\\.2\\s*mm/i);
+  addSpec('Wireless standard', 'IEEE 802.11b/g/n (Wi-Fi 4)', /IEEE 802\.11n[\s\S]{0,80}IEEE 802\.11g[\s\S]{0,80}IEEE 802\.11b/i);
+  addSpec('Wireless frequency', '2.4–2.4835 GHz', /2\.4\s*(?:~|to|-)\s*2\.4835\s*GHz/i);
+  addSpec('Maximum signal rate', 'Up to 300 Mbps (dynamic; actual throughput varies)', /300\s*Mbps/i);
+  addSpec('Operating modes', 'Range Extender / Access Point', /Range Extender\s*\/\s*Access Point/i);
+  addSpec('Ethernet port', '1 × 10/100 Mbps RJ45', /1\s*x\s*10\s*\/\s*100\s*Mbps\s*Ethernet Port/i);
+  addSpec('Power consumption', 'About 3 W maximum', /about\s*3\s*W/i);
+  addSpec('Dimensions', '110.0 × 65.8 × 75.2 mm', /110\.0\s*x\s*65\.8\s*x\s*75\.2\s*mm/i);
   const pros = [];
   if (has(/Tether App allows easy access and management/i)) pros.push('The TP-Link Tether app provides mobile setup and management.');
   if (has(/Ethernet port allows the Extender to function as a wireless adapter/i)) pros.push('Its Ethernet port can connect a wired-only device to the Wi-Fi network.');
   if (has(/5 signal lights show the strength of signal/i)) pros.push('Five signal-strength LEDs help you choose a better placement; TP-Link recommends at least three blue lights.');
-  if (has(/Range Extender\\s*\\/\\s*Access Point/i)) pros.push('It supports both Range Extender and Access Point operating modes.');
+  if (has(/Range Extender\s*\/\s*Access Point/i)) pros.push('It supports both Range Extender and Access Point operating modes.');
   if (has(/push of Range Extender button/i)) pros.push('A dedicated Range Extender button supports push-button setup.');
   const cons = [];
-  if (has(/2\\.4\\s*(?:~|to|-)\\s*2\\.4835\\s*GHz/i) && has(/IEEE 802\\.11n/i)) cons.push('The published wireless specification is 2.4 GHz 802.11b/g/n; it does not list 5 GHz Wi-Fi.');
-  if (has(/1\\s*x\\s*10\\s*\\/\\s*100\\s*Mbps\\s*Ethernet Port/i)) cons.push('The Ethernet connection is 10/100 Mbps, not Gigabit Ethernet.');
+  if (has(/2\.4\s*(?:~|to|-)\s*2\.4835\s*GHz/i) && has(/IEEE 802\.11n/i)) cons.push('The published wireless specification is 2.4 GHz 802.11b/g/n; it does not list 5 GHz Wi-Fi.');
+  if (has(/1\s*x\s*10\s*\/\s*100\s*Mbps\s*Ethernet Port/i)) cons.push('The Ethernet connection is 10/100 Mbps, not Gigabit Ethernet.');
   const whatItDoes = has(/connects to your router wirelessly, strengthening and expanding its signal/i)
     ? 'The TL-WA850RE connects wirelessly to an existing router and extends its 2.4 GHz Wi-Fi coverage into areas with a weaker signal.'
     : 'The TL-WA850RE is a plug-in Wi-Fi range extender designed to extend an existing wireless network.';
