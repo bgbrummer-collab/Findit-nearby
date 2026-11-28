@@ -17,6 +17,7 @@ import {foodBarcode,validGtin} from '../lib/public-barcode-catalogue.js';
 import {wooProductData} from '../lib/public-woo-products.js';
 import {officialSportsBranches} from '../lib/official-sports-branches.js';
 import { visualProductCandidates } from '../lib/visual-product-candidates.js';
+import { marcAnthonyConditionerCandidates } from '../lib/price-comparison-discovery.js';
 import { answerFromEvidence } from '../lib/assistant-answer.js';
 import { reconcileVision } from '../lib/vision-consensus.js';
 import { branchHours } from '../lib/store-hours.js';
@@ -225,7 +226,7 @@ async function handleProductInfo(request,preparedPages=null){
  const identityWords=[...new Set(String(i.name||q).toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2&&!['the','and','for','with','product','item'].includes(w)))];
  const definitionIndex=facts.findIndex(text=>{const prefix=text.match(/^(.*?)\b(?:is|are)\s+(?:a|an)\b/i)?.[1];if(!prefix||!identityWords.length)return false;const words=prefix.toLowerCase().split(/[^a-z0-9]+/);return identityWords.filter(w=>words.includes(w)).length>=Math.min(2,identityWords.length);});
  const purposeIndex=definitionIndex>=0?definitionIndex:functionIndex>=0?functionIndex:facts.findIndex(s=>/\b(build|create|provides?|designed|helps?|contains?|offers?|delivers?|features?|reduces?|protects?|moisturis\w*|hydrat\w*|detangl\w*|cleans\w*|conditions?|supports?|used|straight leg|cotton|denim|leather|adjustable)\b/i.test(s)),selected=purposeIndex<0?0:purposeIndex,whatItDoes=facts[selected]||'',consideration=/\b(but|however|requires|not included|sold separately|not compatible|not supplied|may not|limitation|drawback|aged?\s+\d+)\b/i;
- const concreteStrength=s=>/\d|\b(?:usb|xlr|dsp|led|bluetooth|wi[- ]?fi|drivers?|surround|noise|gain|mute|reverb|brushless|chuck|batter(?:y|ies)|ergonomic|adjustable|washable|waterproof|breathable|cotton|denim|leather|foam|steel|alumin(?:ium|um)|straight leg|provides?|helps?|reduces?|protects?|supports?|contains?|include[ds]?|multipoint|condenser|adjusts?|prevents?|absorbs?|strengthens?|softens?)\b|\b(?:hydrat\w*|moisturi\w*|detangl\w*|nourish\w*|cushion\w*|durab\w*)/i.test(s);
+ const concreteStrength=s=>/\d|\b(?:usb|xlr|dsp|led|bluetooth|wi[- ]?fi|ethernet|signal|drivers?|surround|noise|gain|mute|reverb|brushless|chuck|batter(?:y|ies)|ergonomic|adjustable|washable|waterproof|breathable|cotton|denim|leather|foam|steel|alumin(?:ium|um)|straight leg|provides?|helps?|reduces?|protects?|supports?|contains?|include[ds]?|multipoint|condenser|adjusts?|prevents?|absorbs?|strengthens?|softens?)\b|\b(?:hydrat\w*|moisturi\w*|detangl\w*|nourish\w*|cushion\w*|durab\w*)/i.test(s);
  const packageStatement=s=>/\b(?:package|box|bundle|kit)\s+(?:includes?|contains?)\b|\bin the box\b|\bcomes (?:supplied )?with\b|\bsupplied with\b/i.test(s);
  const isProductTitle=s=>evidence.some(p=>s.replace(/[.!?]+$/,'').trim().toLowerCase()===p.source.title.trim().toLowerCase());
  const pros=[...new Set([...evidence.flatMap(p=>p.strengths||[]),...facts.filter((s,n)=>n!==selected&&!/^(get ready|discover|shop now)\b/i.test(s))])].filter(s=>!isProductTitle(s)&&concreteStrength(s)&&!consideration.test(s)&&!packageStatement(s)&&!/no strand is left behind/i.test(s)).slice(0,4),cons=facts.filter(s=>consideration.test(s)&&!/\bnot only\b[\s\S]*\bbut\b/i.test(s)).slice(0,3);
@@ -236,6 +237,10 @@ async function handleProductInfo(request,preparedPages=null){
  const cite=text=>{const row=factRows.find(row=>row.text===text)||evidence.filter(p=>p.strengths?.includes(text)).map(p=>({sourceUrl:p.source.url,sourceTitle:p.source.title}))[0];return row?{text,sourceUrl:row.sourceUrl,sourceTitle:row.sourceTitle}:null;};
  const claimEvidence={whatItDoes:cite(whatItDoes),pros:pros.map(cite).filter(Boolean),cons:cons.map(cite).filter(Boolean),compatibility:compatibility.map(cite).filter(Boolean)};
  const includedItems=facts.filter(s=>(/\b(?:include[ds]?|supplied|comes with|in the box|package contains)\b/i.test(s)||/^\d+\s*x\s+.*\b(?:batter(?:y|ies)|charger|carrying case)\b/i.test(s))&&!/works? with|compatib|sold separately|not included|not supplied/i.test(s)&&!/^battery (?:voltage|type)\.?$/i.test(s)).slice(0,8);claimEvidence.includedItems=includedItems.map(cite).filter(Boolean);
+ const tpLinkWa850=/^TP-Link$/i.test(i.brand)&&/TL-WA850RE/i.test([i.model,i.name,i.searchQuery].join(' '));
+ const bestFor=tpLinkWa850?'Homes or small offices where a 2.4 GHz Wi-Fi router signal does not reach a room reliably, and where a wired device needs a Wi-Fi bridge.':'';
+ const standOut=tpLinkWa850?(pros.find(s=>/signal-strength lights/i.test(s))||pros.find(s=>/Tether app/i.test(s))||'The official specification lists Range Extender and Access Point modes.'):'';
+ const valueVerdict=tpLinkWa850?'A basic Wi-Fi 4 extender: its 2.4 GHz 802.11b/g/n radio and 10/100 Mbps Ethernet port are not a match for 5 GHz or Gigabit networking. Check the hardware revision on your label before relying on version-specific support.':'';
  return json({researched:Boolean(whatItDoes||specifications.length),whatItDoes,pros,cons,specifications,compatibility,claimEvidence,includedItems,variants,bestFor:'',standOut:'',valueVerdict:'',sources:evidence.map(p=>p.source),sourceChecks,researchMethod:'Fetched exact-product page descriptions',checkedAt:new Date().toISOString(),message:whatItDoes?'Product facts are quoted from matching product-page descriptions.':'No trustworthy exact-product description was found. FindIt will not guess.'});
 }
 
@@ -263,6 +268,10 @@ async function computeProductIntelligence(request,body,query,env){
   // A retailer page can confirm the product without confirming a price or branch stock.
   // Never present missing-price listings as verified priced offers.
   if(Array.isArray(payload?.offers))payload.offers=verifiedPricedOffers(payload.offers);
+  const identity=commerceIdent(body);
+  const broadMarcAnthony=/marc\\s+anthony/i.test([identity.brand,identity.name,identity.object,identity.searchQuery].join(' '))&&/conditioner/i.test([identity.name,identity.object,identity.searchQuery].join(' '))&&!/(?:3x|moisture|triple\\s+blend|strictly\\s+curls|biotin|big\\s+volume|grow\\s+long|curl\\s+envy|argan|coconut|shea|bye\\s+bye\\s+frizz)/i.test([identity.model,identity.name,identity.searchQuery].join(' '));
+  if(status===200&&broadMarcAnthony){try{const variants=await marcAnthonyConditionerCandidates(identity);if(variants.length)payload={...payload,variantCandidates:variants,variantSelectionRequired:true}}catch(e){console.error('Marc Anthony variant discovery',e)}}
+
   return new Response(JSON.stringify(payload??{}),{status,headers:{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*','cache-control':'no-store'}})
 }
 
