@@ -19,7 +19,7 @@ test('broad Marc Anthony conditioner search returns distinct variants and compar
  'Dis-Chem 3X Moist Conditioner 250ML 17:02 R209.99',
  'takealot.com Strictly Curls 3X Moist Conditioner 250ML 17:29 R279.00 R208.00',
  'Haircare'
- ].join('\\n');
+ ].join('\n');
  t.mock.method(globalThis,'fetch',async input=>String(input).startsWith('https://r.jina.ai/https://www.pricecheck.co.za/categories/300/Haircare')?new Response(page,{status:200}):new Response('',{status:404}));
  const rows=await marcAnthonyConditionerCandidates({brand:'Marc Anthony',name:'Marc Anthony conditioner',object:'conditioner',query:'Marc Anthony conditioner'});
  assert.equal(rows.length,3);
