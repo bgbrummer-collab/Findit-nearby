@@ -20,7 +20,7 @@ test('TP-Link TL-WA850RE Product Information uses exact manufacturer facts and s
  '<p>Max. Power Consumption | About 3W</p>',
  '<p>Dimensions | 110.0 x 65.8 x 75.2mm</p>',
  '</body></html>'
- ].join('\\n');
+ ].join('\n');
  t.mock.method(globalThis,'fetch',async input=>{
   const target=String(input);
   if(target==='https://r.jina.ai/'+url)return new Response(html,{status:200});
