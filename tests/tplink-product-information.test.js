@@ -32,7 +32,7 @@ test('TP-Link TL-WA850RE Product Information uses exact manufacturer facts and s
  assert.deepEqual(manufacturerResearchUrls({brand:'TP-Link',model:'TL-WA850RE',name:'TP-Link TL-WA850RE Wi-Fi range extender'}),[url]);
  assert.equal(data.researched,true,JSON.stringify(data));
  assert.match(data.whatItDoes,/extends its 2.4 GHz Wi-Fi coverage/i);
- assert.ok(data.pros.some(x=>/Tether app/i.test(x)));
+ assert.ok(data.pros.some(x=>/Tether app/i.test(x)),JSON.stringify(data.pros));
  assert.ok(data.pros.some(x=>/Ethernet port/i.test(x)));
  assert.ok(data.cons.some(x=>/does not list 5 GHz/i.test(x)));
  assert.ok(data.cons.some(x=>x.includes('10/100 Mbps')));
