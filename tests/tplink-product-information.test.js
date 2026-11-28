@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import worker from '../cloudflare/worker.js';
 import {manufacturerResearchUrls} from '../lib/manufacturer-product-information.js';
 
+// The live Cloudflare worker must expose verified model facts and concrete buying guidance.
 test('TP-Link TL-WA850RE Product Information uses exact manufacturer facts and source links', async t => {
  const url='https://www.tp-link.com/za/home-networking/range-extender/tl-wa850re/';
  const html=[
