@@ -405,6 +405,21 @@ function stableSourceHints(i) {
   return [];
 }
 
+function isTpLinkWa850(i) {
+  return /^(?:tp link|tplink)$/.test(norm(i.brand).replace(/-/g, ' ')) &&
+    /tl wa850re/.test(norm([i.model, i.name, i.searchQuery].join(' ')));
+}
+async function trustedTpLinkPage(i) {
+  if (!isTpLinkWa850(i)) return null;
+  const url = 'https://www.tp-link.com/za/home-networking/range-extender/tl-wa850re/';
+  const d = await getDoc(url);
+  if (!d) return null;
+  const title = titleOf(d.text, d.url || url);
+  const text = /<[a-z][\s\S]*>/i.test(d.text) ? htmlToText(d.text) : String(d.text || '');
+  if (!/tp-link\.com$/i.test(new URL(url).hostname) || !/TL-WA850RE/i.test(title + ' ' + text) || BLOCKPAGE.test(title + ' ' + text.slice(0, 6000))) return null;
+  return { title, url, text: text.slice(0, 30000), score: 100, evidenceType: 'manufacturer-page' };
+}
+
 async function discoverPages(i, offers = []) {
   const candidates = [], seen = new Set();
   const add = u => { const x = unwrap(u); if (x && !seen.has(x) && likelyProductUrl(x)) { seen.add(x); candidates.push(x); } };
@@ -422,6 +437,8 @@ async function discoverPages(i, offers = []) {
   const checked = await Promise.allSettled(candidates.slice(0, 36).map(u => productPage(u, i)));
   const pages = [];
   for (const r of checked) if (r.status === 'fulfilled' && r.value) pages.push(r.value);
+  const trustedManufacturer = await trustedTpLinkPage(i);
+  if (trustedManufacturer && !pages.some(p => p.url === trustedManufacturer.url)) pages.push(trustedManufacturer);
   pages.sort((a, b) => b.score - a.score);
   const unique = [];
   for (const p of pages) {
