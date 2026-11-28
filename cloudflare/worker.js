@@ -269,7 +269,7 @@ async function computeProductIntelligence(request,body,query,env){
   // Never present missing-price listings as verified priced offers.
   if(Array.isArray(payload?.offers))payload.offers=verifiedPricedOffers(payload.offers);
   const identity=commerceIdent(body);
-  const broadMarcAnthony=/marc\\s+anthony/i.test([identity.brand,identity.name,identity.object,identity.searchQuery].join(' '))&&/conditioner/i.test([identity.name,identity.object,identity.searchQuery].join(' '))&&!/(?:3x|moisture|triple\\s+blend|strictly\\s+curls|biotin|big\\s+volume|grow\\s+long|curl\\s+envy|argan|coconut|shea|bye\\s+bye\\s+frizz)/i.test([identity.model,identity.name,identity.searchQuery].join(' '));
+  const broadMarcAnthony=/marc\s+anthony/i.test([identity.brand,identity.name,identity.object,identity.searchQuery].join(' '))&&/conditioner/i.test([identity.name,identity.object,identity.searchQuery].join(' '))&&!/(?:3x|moisture|triple\s+blend|strictly\s+curls|biotin|big\s+volume|grow\s+long|curl\s+envy|argan|coconut|shea|bye\s+bye\s+frizz)/i.test([identity.model,identity.name,identity.searchQuery].join(' '));
   if(status===200&&broadMarcAnthony){try{const variants=await marcAnthonyConditionerCandidates(identity);if(variants.length)payload={...payload,variantCandidates:variants,variantSelectionRequired:true}}catch(e){console.error('Marc Anthony variant discovery',e)}}
 
   return new Response(JSON.stringify(payload??{}),{status,headers:{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*','cache-control':'no-store'}})
