@@ -30,7 +30,7 @@ const BLOCKPAGE = /\b(captcha|robot or human|verify you are human|are you a huma
 const DETAIL = /\b(designed|formulated|features?|includes?|contains?|provides?|helps?|offers?|made|uses?|supports?|compatible|connects?|records?|recording|streaming|podcast|gaming|calls?|noise|monitoring|cardioid|sampling|frequency|battery|bluetooth|wireless|usb|plug.?and.?play|soft|strong|absorb|ply|rolls?|cushion|leather|rubber|variable speed|drilling|scientific|statistics|fraction|moistur|detang|frizz)\b/i;
 const DISPLAY_JUNK = /accessible version|data-testid|picturehighquality|!\s*image\s*\d+|encrypted-tbn\d*\.gstatic\.com|faviconv2|^\s*title\s*:|^\s*home\s*\/.*collections?|find out where .{0,80} products? (?:are )?sold|for best results\s*,?\s*use with|\bsrc\s*=|\bhref\s*=|\balt\s*=|\bclass\s*=|\bstyle\s*=|javascript:|webpack|aria-|\bhttps?:\/\/|\\[nrt]|<[^>]+>/i;
 const NEGATIVE_FACT = /static noise|background noise|breaks?|broke|broken|stability issues?|unstable|\bissues?\b|\bproblems?\b|drawback|limitation|difficult|tricky|struggle|\bpoor\b|\bweak\b|fragile|hiss|crackle|distortion|latency|may not|cannot|doesn.t|does not|requires?|not included|sold separately|only compatible|\bheavy\b|bulky|short battery|\blimited\b|warning|not suitable|disappoint|inconsistent|fragrance|sensitive/i;
-const POSITIVE_FACT = /plug.?and.?play|compatible|clear|cardioid|noise cancel|monitor|gain|stand|adapter|durab|soft|strong|absorb|moistur|detang|frizz|shine|manageab|cushion|battery|wireless|bluetooth|usb|easy|support|adjustable|portable|reliable|quality|stream|record|included|includes?|fast|comfort|protect|capacity|variable speed|leather|rubber|structured|construction|forward|reverse|control|scientific|fraction|statistics|calculation|function|two.?ply|2.?ply|rolls?/i;
+const POSITIVE_FACT = /plug.?and.?play|compatible|clear|cardioid|noise cancel|monitor|gain|stand|adapter|ethernet|signal indicator|range extender|access point|300.?mbps|durab|soft|strong|absorb|moistur|detang|frizz|shine|manageab|cushion|battery|wireless|bluetooth|usb|easy|support|adjustable|portable|reliable|quality|stream|record|included|includes?|fast|comfort|protect|capacity|variable speed|leather|rubber|structured|construction|forward|reverse|control|scientific|fraction|statistics|calculation|function|two.?ply|2.?ply|rolls?/i;
 const PURPOSE_FACT = /\b(is|are|designed|made|used|helps?|provides?|formulated|records?|recording|streaming|connects?|supports?|for voice|for gaming|for calls?|for podcast|for household|for bathroom|for school|for drilling|for listening)\b/i;
 
 function identity(b = {}) {
@@ -62,7 +62,7 @@ function family(i) {
     ['footwear', /shoe|sneaker|footwear|trainer|boot|sandal/],
     ['clothing', /shirt|jacket|jeans|dress|hoodie|clothing|trousers|pants|shorts|jersey|sweater/],
     ['appliances', /fridge|microwave|washing machine|air fryer|kettle|toaster|appliance|dishwasher|vacuum|iron/],
-    ['electronics', /phone|headphone|earbud|microphone|monitor|keyboard|mouse|camera|laptop|electronics|tablet|speaker|television|charger|power bank|usb/],
+    ['electronics', /phone|headphone|earbud|microphone|monitor|keyboard|mouse|camera|laptop|electronics|tablet|speaker|television|charger|power bank|usb|router|range extender|wifi extender|wireless extender/],
     ['household', /toilet paper|tissue|paper towel|cleaning|detergent|dishwashing|laundry|household|bin bag|foil|cling wrap/],
     ['grocery', /food|grocery|drink|snack|cereal|coffee|tea|milk|bread|sauce|pasta|rice/],
     ['hardware', /drill|hardware|tool|paint|screw|electrical|hammer|spanner|wrench|saw|adhesive/],
@@ -357,6 +357,7 @@ function searchUrls(i) {
   }
   const model = clean(i.model || i.name || i.object, 240);
   const brandForms = [clean(i.brand, 120), ...brandAliases(i.brand).slice(1)].filter(Boolean);
+  if (/^(?:tp link|tplink)$/.test(norm(i.brand).replace(/-/g, ' '))) out.push('https://www.google.com/search?num=10&hl=en&q=' + encodeURIComponent('site:tp-link.com "TL-WA850RE"'));
   const siteCore = clean(`${brandForms[brandForms.length - 1] || i.brand} ${model}`, 320);
   for (const site of searchSites(i).slice(0, 7)) {
     const q = encodeURIComponent(`site:${site} "${siteCore}"`);
@@ -387,6 +388,9 @@ function snippetCandidates(raw, base, i) {
 
 function stableSourceHints(i) {
   const b = norm(i.brand), p = norm(`${i.name} ${i.model} ${i.object} ${i.category} ${i.searchQuery}`);
+  if (/^(?:tp link|tplink)$/.test(b.replace(/-/g, ' ')) && /tl wa850re/.test(p)) return [
+    'https://www.tp-link.com/za/home-networking/range-extender/tl-wa850re/'
+  ];
   if (/^logitech$/.test(b) && /(?:g pro|pro).*?(?:gaming )?headset|(?:gaming )?headset.*?(?:g pro|pro)/.test(p)) return [
     'https://www.logitechg.com/en-ph/shop/p/pro-gaming-headset'
   ];
@@ -432,6 +436,47 @@ async function discoverPages(i, offers = []) {
     if (cleanSnippets.length >= 3) break;
   }
   return cleanSnippets;
+}
+
+function tpLinkWa850ProductData(i, pages) {
+  const brand = norm(i.brand).replace(/-/g, ' ');
+  const identity = norm([i.model, i.name, i.searchQuery].join(' '));
+  if (!/^(?:tp link|tplink)$/.test(brand) || !/tl wa850re/.test(identity)) return null;
+  const page = (pages || []).find(p => /(^|\\.)tp-link\\.com$/i.test(new URL(p.url).hostname) && /tl wa850re/i.test(p.title + ' ' + p.text));
+  if (!page) return null;
+  const text = String(page.text || '');
+  const has = re => re.test(text);
+  const sourceUrl = page.url;
+  const specifications = [];
+  const addSpec = (name, value, re) => { if (has(re)) specifications.push({ name, value, sourceUrl }); };
+  addSpec('Wireless standard', 'IEEE 802.11b/g/n (Wi-Fi 4)', /IEEE 802\\.11n[\\s\\S]{0,80}IEEE 802\\.11g[\\s\\S]{0,80}IEEE 802\\.11b/i);
+  addSpec('Wireless frequency', '2.4–2.4835 GHz', /2\\.4\\s*(?:~|to|-)\\s*2\\.4835\\s*GHz/i);
+  addSpec('Maximum signal rate', 'Up to 300 Mbps (dynamic; actual throughput varies)', /300\\s*Mbps/i);
+  addSpec('Operating modes', 'Range Extender / Access Point', /Range Extender\\s*\\/\\s*Access Point/i);
+  addSpec('Ethernet port', '1 × 10/100 Mbps RJ45', /1\\s*x\\s*10\\s*\\/\\s*100\\s*Mbps\\s*Ethernet Port/i);
+  addSpec('Power consumption', 'About 3 W maximum', /about\\s*3\\s*W/i);
+  addSpec('Dimensions', '110.0 × 65.8 × 75.2 mm', /110\\.0\\s*x\\s*65\\.8\\s*x\\s*75\\.2\\s*mm/i);
+  const pros = [];
+  if (has(/Tether App allows easy access and management/i)) pros.push('The TP-Link Tether app provides mobile setup and management.');
+  if (has(/Ethernet port allows the Extender to function as a wireless adapter/i)) pros.push('Its Ethernet port can connect a wired-only device to the Wi-Fi network.');
+  if (has(/5 signal lights show the strength of signal/i)) pros.push('Five signal-strength LEDs help you choose a better placement; TP-Link recommends at least three blue lights.');
+  if (has(/Range Extender\\s*\\/\\s*Access Point/i)) pros.push('It supports both Range Extender and Access Point operating modes.');
+  if (has(/push of Range Extender button/i)) pros.push('A dedicated Range Extender button supports push-button setup.');
+  const cons = [];
+  if (has(/2\\.4\\s*(?:~|to|-)\\s*2\\.4835\\s*GHz/i) && has(/IEEE 802\\.11n/i)) cons.push('The published wireless specification is 2.4 GHz 802.11b/g/n; it does not list 5 GHz Wi-Fi.');
+  if (has(/1\\s*x\\s*10\\s*\\/\\s*100\\s*Mbps\\s*Ethernet Port/i)) cons.push('The Ethernet connection is 10/100 Mbps, not Gigabit Ethernet.');
+  const whatItDoes = has(/connects to your router wirelessly, strengthening and expanding its signal/i)
+    ? 'The TL-WA850RE connects wirelessly to an existing router and extends its 2.4 GHz Wi-Fi coverage into areas with a weaker signal.'
+    : 'The TL-WA850RE is a plug-in Wi-Fi range extender designed to extend an existing wireless network.';
+  return {
+    researched: true, whatItDoes, pros: pros.slice(0, 4), cons,
+    bestFor: 'Basic 2.4 GHz Wi-Fi coverage extension at home, plus connecting a wired Ethernet device to the network.',
+    standOut: pros.find(x => /signal-strength LEDs/.test(x)) || pros[0] || 'It combines range-extender and access-point modes.',
+    valueVerdict: 'A basic Wi-Fi 4 extender. Its 2.4 GHz radio and 10/100 Mbps Ethernet port are suitable for simple coverage extension, but not for 5 GHz or Gigabit networking.',
+    specifications, sources: [{ title: page.title, url: sourceUrl }],
+    researchMethod: 'TP-Link official product page and published specifications',
+    checkedAt: new Date().toISOString()
+  };
 }
 
 function list(v) {
@@ -643,7 +688,7 @@ export default async function handler(req, res) {
   try {
     const pages = await discoverPages(i, offerSources(body));
     if (!pages.length) return res.status(200).json({ researched: false, whatItDoes: '', pros: [], cons: [], sources: [], researchMethod: 'No exact-product web evidence verified', checkedAt: new Date().toISOString() });
-    const answer = await summarize(process.env.GEMINI_API_KEY, i, pages) || fallback(i, pages);
+    const answer = tpLinkWa850ProductData(i, pages) || await summarize(process.env.GEMINI_API_KEY, i, pages) || fallback(i, pages);
     const output = sanitizeAnswer(i, answer, pages);
     if (req.method === 'GET' && output?.researched) res.setHeader('Cache-Control', 'public, s-maxage=21600, stale-while-revalidate=86400');
     return res.status(200).json(output);
