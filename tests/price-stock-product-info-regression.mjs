@@ -74,9 +74,9 @@ await page.waitForFunction(()=>document.querySelector('#fxCommerceSafeModal')?.h
 
 const stock=page.locator('#finditExactShell [data-fx="stock"],#finditExactShell [data-fx="nearby"]').filter({hasText:'Live Stock'}).first();
 await stock.click({noWaitAfter:true,timeout:3000});
-await page.waitForFunction(()=>/No retailer currently publishes a trustworthy online stock signal/i.test(document.querySelector('#fxStockStatus')?.textContent||''),null,{timeout:7000});
+await page.waitForFunction(()=>/No verified stock evidence is available yet./i.test(document.querySelector('#fxStockStatus')?.textContent||''),null,{timeout:7000});
 txt=await page.locator('#fxCommerceSafeBody').innerText();
-if(!/Live Stock/i.test(txt)||!/No retailer currently publishes a trustworthy online stock signal/i.test(txt))throw Error(`Stock truthfulness missing: ${txt.slice(0,700)}`);
+if(!/Live Stock/i.test(txt)||!/No verified stock evidence is available yet./i.test(txt))throw Error(`Stock truthfulness missing: ${txt.slice(0,700)}`);
 if(/Verified in stock at this branch/i.test(txt))throw Error('Branch stock was fabricated');
 await page.locator('#fxCommerceSafeModal .fx-commerce-safe-close').click();
 await page.waitForFunction(()=>document.querySelector('#fxCommerceSafeModal')?.hidden===true,{timeout:1500});
