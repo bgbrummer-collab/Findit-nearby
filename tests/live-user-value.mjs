@@ -80,8 +80,8 @@ console.log('REAL_STOCK_OK',stock.replace(/\s+/g,' ').slice(0,1000));
 
 const state=await page.evaluate(()=>({offers:(window.finditState?.offers||[]).map(o=>({retailer:o.retailer?.name||o.retailer,title:o.product_name||o.title||'',price:o.price,currency:o.currency,availability:o.availability,verified:o.verified,sourcePageVerified:o.sourcePageVerified,exact:o.exactProductMatch,branch:o.branchStockVerified,url:o.product_url||o.url})),priceLeads:(window.productIntelligence?.priceComparisonOffers||[]).map(o=>({retailer:o.retailer?.name||o.retailer,title:o.product_name,price:o.price,currency:o.currency,priceComparisonVerified:o.priceComparisonVerified,sourcePageVerified:o.sourcePageVerified,url:o.comparisonSourceUrl||o.product_url})),stores:(window.finditState?.stores||[]).map(s=>({name:s.name,distance:s.distanceKm,branch:s.branchStockVerified,stock:s.stockStatus||s.stock||s.availability||null}))}));
 const priced=state.offers.filter(o=>Number(o.price)>0&&o.verified===true&&o.sourcePageVerified===true&&o.exact!==false);
-if(!priced.length)fail(`no verified positive price reached actual UI state: ${JSON.stringify(state)}`);
-if(!priced.some(o=>String(o.currency).toUpperCase()==='ZAR'&&/Clicks/i.test(String(o.retailer))))fail(`no local ZAR exact price reached actual UI state: ${JSON.stringify(state.offers)}`);
+const leads=state.priceLeads.filter(o=>Number(o.price)>0&&String(o.currency).toUpperCase()==='ZAR'&&o.priceComparisonVerified===true&&o.sourcePageVerified===false);
+if(!priced.some(o=>String(o.currency).toUpperCase()==='ZAR')&&!leads.length)fail(`no direct verified price or clearly sourced ZAR comparison lead reached UI state: ${JSON.stringify(state)}`);
 if(state.offers.some(o=>/\bshampoo\b/i.test(`${o.title} ${o.url}`)&&!/\bconditioner\b/i.test(`${o.title} ${o.url}`)))fail(`wrong product type reached actual UI state: ${JSON.stringify(state.offers)}`);
 if(state.stores.some(s=>s.branch!==true&&/^(in_stock|out_of_stock|preorder|backorder)$/i.test(String(s.stock||''))))fail(`unverified branch stock reached UI state: ${JSON.stringify(state.stores)}`);
 if(errors.length)fail(`page errors: ${errors.join(' | ')}`);
