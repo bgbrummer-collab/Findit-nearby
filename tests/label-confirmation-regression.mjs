@@ -31,7 +31,7 @@ try{
   if(!text.includes('Exact model not confirmed yet')||!text.includes('general product-type overview only'))throw Error('Partial identity was not clearly marked as unconfirmed');
   if(!text.includes('Marc Anthony')||!text.includes('conditioner')||!text.includes('Yellow packaging'))throw Error('Supported brand, product type or visible evidence was lost');
   if(!text.includes('What it does')||!text.includes('General product-type overview'))throw Error('Useful general product-type information was not shown');
-  if(text.includes('Best verified online price')||text.includes('Verified online availability'))throw Error('Unconfirmed identity exposed exact-product commerce claims');
+  if(text.includes('Best verified online price')||text.includes('Verified online availability')||text.includes('PriceCheck-listed price'))throw Error('Unconfirmed identity exposed exact-product commerce claims');
   const state=await page.evaluate(()=>({userConfirmed:window.finditState?.result?.identification?.userConfirmed,requiresModelConfirmation:window.finditState?.result?.identification?.requiresModelConfirmation,exactIdentityVerified:window.finditState?.result?.identification?.exactIdentityVerified}));
   if(state.userConfirmed===true||state.exactIdentityVerified===true)throw Error('Partial photo identity was incorrectly marked as confirmed');
   if(typedQueries.length)throw Error('An uncertain label was submitted without user confirmation');
