@@ -38,4 +38,24 @@ try{
   console.log('PARTIAL_IDENTITY_PRODUCT_INFO_PASS',width);
   await page.close();
  }
+
+ const exactPage=await browser.newPage({viewport:{width:1280,height:900},geolocation:{latitude:-25.75,longitude:28.19},permissions:['geolocation']});
+ await exactPage.route('**/api/**',async route=>{
+  const path=new URL(route.request().url()).pathname;
+  let body={ok:true,offers:[],stores:[],researched:false};
+  if(path==='/api/search')body={identification:{name:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',brand:'Marc Anthony',model:'Strictly Curls Triple Blend',object:'conditioner',category:'beauty',retailCategory:'beauty',searchQuery:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',visibleText:['MARC ANTHONY','STRICTLY CURLS','TRIPLE BLEND CONDITIONER','250ml'],confidence:.93,requiresModelConfirmation:false,userConfirmed:false}};
+  if(path==='/api/product-insights')body={researched:true,whatItDoes:'A conditioner for curly hair.',pros:['Helps condition curly hair.'],cons:[],sources:[{title:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',url:'https://marcanthony.com/products/strictly-curls-triple-blend-conditioner'}]};
+  if(path==='/api/product-intelligence-v2')body={ok:true,offers:[],retailerStatus:[],webRetailers:[]};
+  if(path==='/api/nearby')body={ok:true,stores:[],message:'No nearby stores found in this test.'};
+  await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
+ });
+ await exactPage.goto(base,{waitUntil:'domcontentloaded',timeout:60000});
+ await exactPage.locator('#photo').setInputFiles({name:'marc-anthony.jpg',mimeType:'image/jpeg',buffer:Buffer.from(fs.readFileSync('tests/user-images/marc-anthony.jpg.b64','utf8').trim(),'base64')});
+ await exactPage.locator('#fxSearchNow').click();
+ await exactPage.waitForFunction(()=>/Search complete\./i.test(document.querySelector('#fxStatus')?.textContent||''),null,{timeout:30000});
+ const exactState=await exactPage.evaluate(()=>window.finditState?.result?.identification||{});
+ if(exactState.exactIdentityVerified!==true)throw Error('Visible label and matching product source did not verify the exact model: '+JSON.stringify(exactState));
+ if(!Array.isArray(exactState.exactIdentityEvidence)||!exactState.exactIdentityEvidence.some(x=>/source matches/i.test(x)))throw Error('Exact identity evidence did not record the source match');
+ console.log('LABEL_SOURCE_EXACT_IDENTITY_PASS');
+ await exactPage.close();
 }finally{await browser.close()}
