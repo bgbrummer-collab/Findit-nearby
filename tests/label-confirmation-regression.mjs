@@ -43,9 +43,9 @@ try{
  await exactPage.route('**/api/**',async route=>{
   const path=new URL(route.request().url()).pathname;
   let body={ok:true,offers:[],stores:[],researched:false};
-  if(path==='/api/search')body={identification:{name:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',brand:'Marc Anthony',model:'Strictly Curls Triple Blend',object:'conditioner',category:'beauty',retailCategory:'beauty',searchQuery:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',visibleText:['MARC ANTHONY','STRICTLY CURLS','TRIPLE BLEND CONDITIONER','250ml'],confidence:.93,requiresModelConfirmation:false,userConfirmed:false}};
-  if(path==='/api/product-insights')body={researched:true,whatItDoes:'A conditioner for curly hair.',pros:['Helps condition curly hair.'],cons:[],sources:[{title:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',url:'https://marcanthony.com/products/strictly-curls-triple-blend-conditioner'}]};
-  if(path==='/api/product-intelligence-v2')body={ok:true,offers:[],retailerStatus:[],webRetailers:[]};
+  if(path==='/api/search')body={identification:{name:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',brand:'Marc Anthony',model:'Strictly Curls Triple Blend',object:'conditioner',category:'beauty',retailCategory:'beauty',searchQuery:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',visibleText:['MARC ANTHONY','STRICTLY CURLS','3X MOISTURE','TRIPLE BLEND CONDITIONER','250ml'],confidence:.85,requiresModelConfirmation:false,userConfirmed:false}};
+  if(path==='/api/product-insights'){const input=JSON.parse(route.request().postData()||'{}');body=Array.isArray(input.offers)&&input.offers.length?{researched:true,whatItDoes:'A conditioner for curly hair that helps moisturise and detangle curls.',pros:['Helps condition curly hair.'],cons:['Formula suitability can vary by hair type.'],bestFor:'People looking for conditioning for curly hair.',standOut:'The printed Triple Blend formula is matched to a verified retailer page.',valueVerdict:'Compare the verified price and your hair-care needs before buying.'}:{researched:false};}
+  if(path==='/api/product-intelligence-v2')body={ok:true,offers:[{retailer:{name:'Clicks'},product_name:'Marc Anthony Strictly Curls 3X Moisture Triple Blend Conditioner 250ml',product_url:'https://clicks.co.za/marc-anthony-strictly-curls-conditioner',url:'https://clicks.co.za/marc-anthony-strictly-curls-conditioner',price:230,currency:'ZAR',availability:'in_stock',verified:true,sourcePageVerified:true,exactProductMatch:true,matchScore:.96}],retailerStatus:[],webRetailers:[]};
   if(path==='/api/nearby')body={ok:true,stores:[],message:'No nearby stores found in this test.'};
   await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
  });
@@ -56,7 +56,12 @@ try{
  await exactPage.waitForFunction(()=>{const i=window.finditState?.result?.identification||{};return i.exactIdentityVerified===true||Boolean(window.finditExactIdentityDiagnostic?.reason)},null,{timeout:5000});
  const exactState=await exactPage.evaluate(()=>window.finditState?.result?.identification||{});
  if(exactState.exactIdentityVerified!==true)throw Error('Visible label and matching product source did not verify the exact model: '+JSON.stringify({exactState,diagnostic:await exactPage.evaluate(()=>window.finditExactIdentityDiagnostic)}));
- if(!Array.isArray(exactState.exactIdentityEvidence)||!exactState.exactIdentityEvidence.some(x=>/source matches/i.test(x)))throw Error('Exact identity evidence did not record the source match');
+ if(!Array.isArray(exactState.exactIdentityEvidence)||!exactState.exactIdentityEvidence.some(x=>/Verified retailer product page/i.test(x)))throw Error('Exact identity evidence did not record the retailer-page match');
  console.log('LABEL_SOURCE_EXACT_IDENTITY_PASS');
+ await exactPage.locator('#finditExactShell button[data-fx="product"]:visible').first().click();
+ await exactPage.waitForFunction(()=>/Best verified online price/i.test(document.querySelector('#fxStableResearch')?.textContent||''),null,{timeout:15000});
+ const productText=await exactPage.locator('#fxStableResearch').innerText();
+ if(!/Clicks/i.test(productText)||!/R\s*230/i.test(productText)||!/What it does/i.test(productText)||!/Pros/i.test(productText)||!/Best for/i.test(productText))throw Error('Confirmed photo identity did not unlock useful product information and verified local price: '+productText);
+ console.log('PHOTO_LABEL_RETAILER_MATCH_PRODUCT_INFO_PASS');
  await exactPage.close();
 }finally{await browser.close()}
