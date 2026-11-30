@@ -257,6 +257,11 @@ async function handleRealProductIntelligence(request,env){
 async function computeProductIntelligence(request,body,query,env){
   let status=200,payload=null,headers={};
   const req={method:request.method,body,query,env,headers:Object.fromEntries(request.headers.entries())};
+  const identity=commerceIdent(body);
+  const country=String(body.country||request.cf?.country||request.headers.get('cf-ipcountry')||'ZA').trim().toUpperCase();
+  const comparisonPromise=country==='ZA'&&!identity.requiresModelConfirmation
+    ?priceComparisonDiscovery(body).catch(error=>{console.warn('Price comparison fallback unavailable',error?.message||error);return[]})
+    :Promise.resolve([]);
   const res={
     setHeader(k,v){headers[k]=v;return this},
     status(n){status=n;return this},
@@ -265,22 +270,19 @@ async function computeProductIntelligence(request,body,query,env){
   };
   try{await productIntelligenceCore(req,res)}
   catch(e){console.error('Cloudflare commerce',e);return json({ok:true,matched:false,offers:[],retailerStatus:[],webRetailers:[],error:'Retailer discovery temporarily unavailable'},200)}
-  // A retailer page can confirm the product without confirming a price or branch stock.
-  // Never present missing-price listings as verified priced offers.
+  // Keep exact retailer pages that verify stock even when no price is published.
+  // Price-only UI filters still require a positive, independently verified price.
   if(Array.isArray(payload?.offers))payload.offers=verifiedCommerceOffers(payload.offers);
-  const identity=commerceIdent(body);
-  const country=String(body.country||request.cf?.country||request.headers.get('cf-ipcountry')||'ZA').trim().toUpperCase();
   const hasDirectPrice=Array.isArray(payload?.offers)&&payload.offers.some(o=>Number(o?.price)>0&&o?.verified===true&&o?.sourcePageVerified===true);
   if(status===200&&country==='ZA'&&!identity.requiresModelConfirmation&&!hasDirectPrice){
     try{
-      const priceComparisonOffers=await withTimeout(priceComparisonDiscovery(body),14000,'PRICE_COMPARISON_TIMEOUT');
+      const priceComparisonOffers=await withTimeout(comparisonPromise,14000,'PRICE_COMPARISON_TIMEOUT');
       if(Array.isArray(priceComparisonOffers)&&priceComparisonOffers.length)payload={...payload,priceComparisonOffers};
     }catch(error){console.warn('Price comparison fallback unavailable',error?.message||error)}
   }
   const broadMarcAnthony=/marc\s+anthony/i.test([identity.brand,identity.name,identity.object,identity.searchQuery].join(' '))&&/conditioner/i.test([identity.name,identity.object,identity.searchQuery].join(' '))&&!/(?:3x|moisture|triple\s+blend|strictly\s+curls|biotin|big\s+volume|grow\s+long|curl\s+envy|argan|coconut|shea|bye\s+bye\s+frizz)/i.test([identity.model,identity.name,identity.searchQuery].join(' '));
   if(status===200&&broadMarcAnthony){try{const variants=await marcAnthonyConditionerCandidates(identity);if(variants.length)payload={...payload,variantCandidates:variants,variantSelectionRequired:true}}catch(e){console.error('Marc Anthony variant discovery',e)}}
-
-  return new Response(JSON.stringify(payload??{}),{status,headers:{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*','cache-control':'no-store'}})
+  return new Response(JSON.stringify(payload??{}),{status,headers:{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*','cache-control':'no-store'}});
 }
 
 async function handleHealth(request,env={}){const service=new URL(request.url).searchParams.get('service')||'core';return json({ok:true,status:'ok',service,platform:'cloudflare',photoIdentification:Boolean(env.AI||env.HF_TOKEN||env.GEMINI_API_KEY||env.USE_EXISTING_GEMINI_SERVICE==='true'),nearby:true,commerce:true,authorizedCatalogueConfigured:Boolean(env.RETAILER_CATALOGUES_JSON&&env.RETAILER_CATALOGUE_TOKEN),feedbackEndpoint:Boolean(env.FORMSPREE_ENDPOINT||env.USE_EXISTING_FEEDBACK_SERVICE==='true'),checksAreConfigurationOnly:true,checkedAt:new Date().toISOString()})}
