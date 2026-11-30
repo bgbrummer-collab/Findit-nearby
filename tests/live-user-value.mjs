@@ -53,14 +53,16 @@ if(!/moist|curl|detang|frizz/i.test(product))fail(`product information is still 
 if(!/Best for/i.test(product)||!/Stand-out point/i.test(product))fail(`product information lacks useful buying context: ${product}`);
 if(/Exact-product research could not be loaded|conservative guidance/i.test(product))fail(`fallback shown despite live research: ${product}`);
 if(/professional-grade|salon-quality|accessible pricing/i.test(product))fail(`ungrounded marketing language leaked into product information: ${product}`);
-if(!/R\s*\d/i.test(product)||!/Clicks|Dis-Chem|Takealot|Loot|Mopani/i.test(product))fail(`South African retailer price evidence not used in Product Information: ${product}`);\nif(!/Best verified online price|PriceCheck-listed price/i.test(product))fail(`Product Information did not label the price evidence correctly: ${product}`);
+if(!/R\s*\d/i.test(product)||!/Clicks|Dis-Chem|Takealot|Loot|Mopani/i.test(product))fail(`South African retailer price evidence not used in Product Information: ${product}`);
+if(!/Best verified online price|PriceCheck-listed price/i.test(product))fail(`Product Information did not label the price evidence correctly: ${product}`);
 console.log('REAL_PRODUCT_INFO_OK',product.replace(/\s+/g,' ').slice(0,900));
 
 await openAction('compare');
 await page.waitForFunction(()=>{const t=(document.querySelector('#fxOnlinePrices')?.textContent||'')+(document.querySelector('#fxPriceLeads')?.textContent||'');return /Clicks|Dis-Chem|Takealot|Loot|Mopani/i.test(t)&&/R\s*\d+/i.test(t)},null,{timeout:90000});
 let compare=await commerceText();
 if(/R\s*0(?:[,.]00)?\b/i.test(compare))fail(`zero price shown: ${compare}`);
-if(!/Clicks|Dis-Chem|Takealot|Loot|Mopani/i.test(compare))fail(`no South African retailer in comparison: ${compare}`);\nif(/PriceCheck comparison listings/i.test(compare)&&(!/not independently verified/i.test(compare)||!/stock is not verified/i.test(compare)))fail(`PriceCheck leads were overstated: ${compare}`);
+if(!/Clicks|Dis-Chem|Takealot|Loot|Mopani/i.test(compare))fail(`no South African retailer in comparison: ${compare}`);
+if(/PriceCheck comparison listings/i.test(compare)&&(!/not independently verified/i.test(compare)||!/stock is not verified/i.test(compare)))fail(`PriceCheck leads were overstated: ${compare}`);
 if(!/R\s*\d/i.test(compare))fail(`no ZAR price evidence in comparison: ${compare}`);
 if(/US\$|JOD|Walgreens|CVS|Wellnessbetter|Curlthecurls/i.test(compare))fail(`foreign commerce displaced local results: ${compare}`);
 if(/Refreshing exact retailer pages/i.test(compare))fail(`stale refreshing status remained after local results rendered: ${compare}`);
@@ -69,7 +71,8 @@ console.log('REAL_COMPARE_OK',compare.replace(/\s+/g,' ').slice(0,1000));
 await openAction('stock');
 await page.waitForFunction(()=>/In stock online|Out of stock online|Pre-order online|No verified stock evidence is available yet/i.test(document.querySelector('#fxCommerceSafeBody')?.textContent||document.querySelector('#fxStableBody')?.textContent||''),null,{timeout:90000});
 const stock=await commerceText();
-if(/In stock online|Out of stock online|Pre-order online/i.test(stock)&&!/Clicks|Takealot|Dis-Chem|Loot/i.test(stock))fail(`stock status missing its retailer: ${stock}`);\nif(/No verified stock evidence is available yet/i.test(stock)&&/in stock/i.test(stock))fail(`stock panel contradicted its no-evidence status: ${stock}`);
+if(/In stock online|Out of stock online|Pre-order online/i.test(stock)&&!/Clicks|Takealot|Dis-Chem|Loot/i.test(stock))fail(`stock status missing its retailer: ${stock}`);
+if(/No verified stock evidence is available yet/i.test(stock)&&/in stock/i.test(stock))fail(`stock panel contradicted its no-evidence status: ${stock}`);
 if(!/branch stock|branch/i.test(stock))fail(`branch-vs-online stock distinction missing: ${stock}`);
 if(/verified in stock at this branch/i.test(stock))fail(`branch stock was invented: ${stock}`);
 if(/US\$|JOD|Walgreens|CVS|Wellnessbetter|Curlthecurls/i.test(stock))fail(`foreign stock displaced local results: ${stock}`);
