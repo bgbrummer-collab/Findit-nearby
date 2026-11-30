@@ -63,30 +63,32 @@
     const s=S();if(s)s.offers=offers}
 
   async function refineExactIdentity(i,id){
-    const state=S();if(!state?.file||!i?.brand||Number(i?.confidence||0)<.7)return false;
+    const diagnose=(reason,details={})=>{try{window.finditExactIdentityDiagnostic={reason,...details}}catch{};return false};
+    const state=S();if(!state?.file||!i?.brand||Number(i?.confidence||0)<.7)return diagnose('missing-photo-or-confidence',{hasFile:Boolean(state?.file),brand:i?.brand,confidence:i?.confidence});
     const visible=visibleEvidence(i),brand=norm(i.brand),brandTokens=brand.split(' ');
     const modelTokens=[...new Set(norm([i.model,i.name].filter(Boolean).join(' ')).split(' ').filter(t=>t.length>2&&!brandTokens.includes(t)&&!['conditioner','headphones','headset','microphone','shoe','shoes','sneaker','product','item','device','router','extender','glasses','eyewear'].includes(t)))];
-    if(!visible||!brandTokens.every(t=>visible.includes(t))||modelTokens.length<1)return false;
+    if(!visible||!brandTokens.every(t=>visible.includes(t))||modelTokens.length<1)return diagnose('label-does-not-show-brand-or-model',{visible,brand,modelTokens});
     const labelHits=modelTokens.filter(t=>visible.includes(t)).length;
-    if(labelHits<Math.min(2,modelTokens.length))return false;
+    if(labelHits<Math.min(2,modelTokens.length))return diagnose('insufficient-model-label-hits',{visible,modelTokens,labelHits});
     const body={identification:i,name:i.name||i.object||'',brand:i.brand,model:i.model,category:i.category,retailCategory:i.retailCategory,searchQuery:i.searchQuery||i.name||i.object,visibleText:Array.isArray(i.visibleText)?i.visibleText:[],features:Array.isArray(i.features)?i.features:[]};
     const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),22000);
     try{
       const response=await fetch('/api/product-insights',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(body),signal:ctl.signal,cache:'no-store'});
       const data=await response.json().catch(()=>({}));
-      if(id!==runId||!response.ok||data.blocked||data.researched!==true||!Array.isArray(data.sources))return false;
+      if(id!==runId||!response.ok||data.blocked||data.researched!==true||!Array.isArray(data.sources))return diagnose('research-response-not-usable',{runMatches:id===runId,status:response.status,ok:response.ok,blocked:data.blocked,researched:data.researched,sources:Array.isArray(data.sources)?data.sources.length:null});
       const matchingSource=data.sources.find(source=>{
         if(!validUrl(source?.url))return false;
         const url=decodeURIComponentSafe(source.url),hay=norm(String(source.title||'')+' '+url),hits=modelTokens.filter(token=>hay.includes(token)).length;
         return brandTokens.every(token=>hay.includes(token))&&hits>=Math.min(2,modelTokens.length);
       });
-      if(!matchingSource)return false;
+      if(!matchingSource)return diagnose('no-source-matches-visible-model',{brand,modelTokens,sources:data.sources.map(x=>({title:x.title,url:x.url}))});
       i.exactIdentityVerified=true;
       i.exactIdentityConfidence=Math.max(.9,Number(i.confidence||0));
       i.exactIdentityEvidence=['Visible printed label matches the product brand and model words','Independent product source matches the same model identity','Source: '+clean(matchingSource.title||matchingSource.url)];
       try{renderIdentification(i)}catch(e){console.warn('Exact identity evidence render skipped',e)}
+      window.finditExactIdentityDiagnostic={reason:'verified',source:matchingSource.title||matchingSource.url};
       return true;
-    }catch(e){console.warn('Source-backed exact identity check unavailable',e);return false}
+    }catch(e){console.warn('Source-backed exact identity check unavailable',e);return diagnose('research-fetch-failed',{error:String(e?.message||e)})}
     finally{clearTimeout(timer)}
   }
 
