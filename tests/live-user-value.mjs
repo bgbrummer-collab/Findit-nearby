@@ -41,6 +41,9 @@ await page.waitForFunction(()=>/Search complete\./i.test(document.querySelector(
 const ident=await page.evaluate(()=>window.finditState?.result?.identification||{});
 if(!/marc anthony/i.test(`${ident.brand} ${ident.name} ${ident.model}`))fail(`wrong product identity ${JSON.stringify(ident)}`);
 console.log('REAL_IDENTITY_OK',JSON.stringify({name:ident.name,brand:ident.brand,model:ident.model,query:ident.searchQuery}));
+const commerceDiagnostics=await page.evaluate(()=>({requiresModelConfirmation:window.finditState?.result?.identification?.requiresModelConfirmation,exactIdentityVerified:window.finditState?.result?.identification?.exactIdentityVerified,offers:(window.finditState?.offers||[]).map(o=>({retailer:o.retailer?.name||o.retailer,title:o.product_name||o.title,price:o.price,currency:o.currency,verified:o.verified,sourcePageVerified:o.sourcePageVerified,exact:o.exactProductMatch,url:o.product_url||o.url})),diagnostics:window.productIntelligence?.discoveryDiagnostics,commerceMessage:window.productIntelligence?.message||window.productIntelligence?.error}));
+console.log('LIVE_COMMERCE_DIAGNOSTICS',JSON.stringify(commerceDiagnostics));
+
 
 await openAction('product');
 await page.waitForFunction(()=>/Exact-product web research loaded\./i.test(document.querySelector('#fxStableResearch')?.textContent||''),null,{timeout:70000});
