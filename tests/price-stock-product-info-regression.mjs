@@ -34,17 +34,30 @@ let txt=await page.locator('#fxStableBody').innerText();
 if(!/Pros/i.test(txt)||!/Cons \/ considerations/i.test(txt)||!/curly hair/i.test(txt))throw Error(`Product info incomplete: ${txt.slice(0,700)}`);
 if(!/Best verified online price/i.test(txt)||!/Loot\.co\.za/i.test(txt)||!/R\s?200/i.test(txt))throw Error(`Verified exact-product price missing from Product Information: ${txt.slice(0,900)}`);
 await page.locator('#fxStableModal .fx-stable-close').click();
-await page.evaluate(()=>{
+const leadPage=await context.newPage();
+await leadPage.route('**/api/product-insights?**',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({researched:true,whatItDoes:'A moisturising conditioner made for curly hair that adds slip and helps reduce frizz.',pros:['Adds moisture to dry curls.','Provides slip for easier detangling.'],cons:['Rich conditioning may feel heavy on some fine hair types.'],bestFor:'Dry or frizz-prone curly hair',standOut:'Marula oil, coconut and shea butter blend',sources:[{title:'Marc Anthony',url:'https://marcanthony.com/products/strictly-curls-conditioner'}]})}));
+await leadPage.route('**/api/product-intelligence-v2**',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,offers:[],priceComparisonOffers:priceLeads})}));
+await leadPage.route('**/api/product-intelligence**',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,offers:[],priceComparisonOffers:priceLeads})}));
+await leadPage.goto(BASE,{waitUntil:'domcontentloaded',timeout:35000});
+await leadPage.waitForSelector('#finditExactShell',{state:'visible',timeout:15000});
+await leadPage.waitForFunction(()=>window.__finditProductInfoClickFix===true,{timeout:15000});
+await leadPage.evaluate(({priceLeads})=>{
+ const i={name:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',brand:'Marc Anthony',model:'Strictly Curls Triple Blend',object:'conditioner',category:'beauty',retailCategory:'beauty',searchQuery:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',confidence:.97,exactIdentityVerified:true,userConfirmed:true};
+ window.finditState=window.finditState||window.state||{};
+ window.finditState.result={identification:i};
  window.finditState.offers=[];
- window.productIntelligence={priceComparisonOffers:[{retailer:{name:'Clicks'},product_name:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',price:230,currency:'ZAR',priceComparisonVerified:true,sourcePageVerified:false,comparisonSourceUrl:'https://www.pricecheck.co.za/offers/example'}]};
-});
-await product.click();
-await page.waitForFunction(()=>/PriceCheck-listed price/i.test(document.querySelector('#fxStableResearch')?.textContent||''));
-const leadText=await page.locator('#fxStableResearch').innerText();
+ window.productIntelligence={offers:[],priceComparisonOffers:priceLeads};
+ document.dispatchEvent(new CustomEvent('findit:results-rendered',{detail:{result:window.finditState.result}}));
+ document.dispatchEvent(new CustomEvent('findit:dashboard-sync'));
+},{priceLeads});
+const leadProduct=leadPage.locator('#finditExactShell [data-fx="product"]').filter({visible:true}).first();
+await leadProduct.click();
+await leadPage.waitForFunction(()=>/PriceCheck-listed price/i.test(document.querySelector('#fxStableResearch')?.textContent||''),null,{timeout:12000});
+const leadText=await leadPage.locator('#fxStableResearch').innerText();
 if(!/PriceCheck-listed price/i.test(leadText)||!/not independently verified at retailer/i.test(leadText)||!/Clicks/i.test(leadText)||!/R\s*230/i.test(leadText))throw Error('PriceCheck price lead was missing or overstated: '+leadText);
 if(/Best verified online price/i.test(leadText))throw Error('PriceCheck comparison lead was incorrectly labelled as a verified retailer price');
-await page.locator('#fxStableModal .fx-stable-close').click();
-await page.evaluate(({rows,leads})=>{window.finditState.offers=rows;window.productIntelligence={offers:rows,priceComparisonOffers:leads}},{rows:offers,leads:priceLeads});
+await leadPage.locator('#fxStableModal .fx-stable-close').click();
+await leadPage.close();
 
 const compare=page.locator('#finditExactShell [data-fx="compare"],#finditExactShell [data-fxnav="compare"]').filter({visible:true}).first();
 await compare.click({noWaitAfter:true,timeout:3000});
