@@ -22,7 +22,7 @@ await page.waitForFunction(()=>typeof window.finditDashboardAction==='function',
 await page.evaluate((offer)=>{
   const s=window.finditState||window.state||{};
   window.finditState=s;
-  s.result={identification:{name:"Nike Air Force 1 '07 Low",brand:'Nike',model:"Air Force 1 '07 Low",object:'sneaker',category:'footwear',retailCategory:'footwear',searchQuery:"Nike Air Force 1 '07 Low white"}};
+  s.result={identification:{name:"Nike Air Force 1 '07 Low",brand:'Nike',model:"Air Force 1 '07 Low",object:'sneaker',category:'footwear',retailCategory:'footwear',searchQuery:"Nike Air Force 1 '07 Low white",userConfirmed:true}};
   s.stores=[{name:'Nike',distanceKm:4.7,address:'Pretoria',branchStockVerified:false},{name:'Totalsports',distanceKm:2.5,address:'Pretoria',branchStockVerified:false}];
   s.offers=[offer];
   window.productIntelligence={...(window.productIntelligence||{}),offers:[offer]};
