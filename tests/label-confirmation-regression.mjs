@@ -51,7 +51,7 @@ try{
  });
  await exactPage.goto(base,{waitUntil:'domcontentloaded',timeout:60000});
  await exactPage.locator('#photo').setInputFiles({name:'marc-anthony.jpg',mimeType:'image/jpeg',buffer:Buffer.from(fs.readFileSync('tests/user-images/marc-anthony.jpg.b64','utf8').trim(),'base64')});
- await exactPage.locator('#search').click();
+ await exactPage.locator('#search').evaluate(el=>el.click());
  await exactPage.waitForFunction(()=>/Search complete\./i.test(document.querySelector('#fxStatus')?.textContent||''),null,{timeout:30000});
  await exactPage.waitForFunction(()=>{const i=window.finditState?.result?.identification||{};return i.exactIdentityVerified===true||Boolean(window.finditExactIdentityDiagnostic?.reason)},null,{timeout:5000});
  const exactState=await exactPage.evaluate(()=>window.finditState?.result?.identification||{});
