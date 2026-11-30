@@ -51,8 +51,9 @@ try{
  });
  await exactPage.goto(base,{waitUntil:'domcontentloaded',timeout:60000});
  await exactPage.locator('#photo').setInputFiles({name:'marc-anthony.jpg',mimeType:'image/jpeg',buffer:Buffer.from(fs.readFileSync('tests/user-images/marc-anthony.jpg.b64','utf8').trim(),'base64')});
- await exactPage.locator('#fxSearchNow').click();
+ await exactPage.locator('#search').click();
  await exactPage.waitForFunction(()=>/Search complete\./i.test(document.querySelector('#fxStatus')?.textContent||''),null,{timeout:30000});
+ await exactPage.waitForFunction(()=>{const i=window.finditState?.result?.identification||{};return i.exactIdentityVerified===true||Boolean(window.finditExactIdentityDiagnostic?.reason)},null,{timeout:5000});
  const exactState=await exactPage.evaluate(()=>window.finditState?.result?.identification||{});
  if(exactState.exactIdentityVerified!==true)throw Error('Visible label and matching product source did not verify the exact model: '+JSON.stringify({exactState,diagnostic:await exactPage.evaluate(()=>window.finditExactIdentityDiagnostic)}));
  if(!Array.isArray(exactState.exactIdentityEvidence)||!exactState.exactIdentityEvidence.some(x=>/source matches/i.test(x)))throw Error('Exact identity evidence did not record the source match');
