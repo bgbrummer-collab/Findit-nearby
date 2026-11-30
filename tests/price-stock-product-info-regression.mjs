@@ -5,9 +5,9 @@ const context=await browser.newContext({viewport:{width:1365,height:900}});
 await context.addInitScript(()=>localStorage.setItem('findit_premium_beta','1'));
 const page=await context.newPage();
 const offers=[
- {retailer:{name:'Loot.co.za'},product_name:'Marc Anthony Strictly Curls 3x Moisture Triple Blend Conditioner (250ml)',price:200,currency:'ZAR',availability:null,product_url:'https://www.loot.co.za/product/marc-anthony-conditioner',verified:true,exactProductMatch:true,matchScore:92},
+ {retailer:{name:'Loot.co.za'},product_name:'Marc Anthony Strictly Curls 3x Moisture Triple Blend Conditioner (250ml)',price:200,currency:'ZAR',availability:null,product_url:'https://www.loot.co.za/product/marc-anthony-conditioner',verified:true,sourcePageVerified:true,exactProductMatch:true,matchScore:92},
  {retailer:{name:'Dis-Chem'},product_name:'Marc Anthony Strictly Curls 3 x Moisture Triple Blend Conditioner 250ml',price:229.99,currency:'ZAR',availability:null,product_url:'https://www.dischem.co.za/marc-anthony-conditioner',verified:true,exactProductMatch:true,matchScore:92},
- {retailer:{name:'PriceCheck'},product_name:'Marc Anthony Strictly Curls Triple Blend Conditioner',price:null,currency:'ZAR',availability:null,product_url:'https://www.pricecheck.co.za/offers/example',verified:true,exactProductMatch:true,matchScore:96},
+ {retailer:{name:'PriceCheck'},product_name:'Marc Anthony Strictly Curls Triple Blend Conditioner',price:null,currency:'ZAR',availability:null,product_url:'https://www.pricecheck.co.za/offers/example',verified:true,sourcePageVerified:true,exactProductMatch:true,matchScore:96},
  {retailer:{name:'Amazon South Africa'},product_name:'Marc Anthony Strictly Curls Conditioner',price:null,currency:'ZAR',availability:null,product_url:'https://www.amazon.co.za/example',verified:true,exactProductMatch:true,matchScore:92}
 ];
 await page.route('**/api/product-insights?**',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({researched:true,whatItDoes:'A moisturising conditioner made for curly hair that adds slip and helps reduce frizz.',pros:['Adds moisture to dry curls.','Provides slip for easier detangling.','Helps improve manageability and shine.'],cons:['Rich conditioning may feel heavy on some fine hair types.'],bestFor:'Dry or frizz-prone curly hair',standOut:'Marula oil, coconut and shea butter blend',sources:[{title:'Marc Anthony',url:'https://marcanthony.com/products/strictly-curls-conditioner'}]})}));
@@ -30,6 +30,7 @@ await product.click();
 await page.waitForFunction(()=>/What it does/i.test(document.querySelector('#fxStableBody')?.innerText||'')&&/Adds moisture/i.test(document.querySelector('#fxStableBody')?.innerText||''),null,{timeout:7000});
 let txt=await page.locator('#fxStableBody').innerText();
 if(!/Pros/i.test(txt)||!/Cons \/ considerations/i.test(txt)||!/curly hair/i.test(txt))throw Error(`Product info incomplete: ${txt.slice(0,700)}`);
+if(!/Verified retailer prices/i.test(txt)||!/Loot\.co\.za/i.test(txt)||!/R\s?200/i.test(txt))throw Error(`Verified exact-product price missing from Product Information: ${txt.slice(0,900)}`);
 await page.locator('#fxStableModal .fx-stable-close').click();
 
 const compare=page.locator('#finditExactShell [data-fx="compare"],#finditExactShell [data-fxnav="compare"]').filter({visible:true}).first();
