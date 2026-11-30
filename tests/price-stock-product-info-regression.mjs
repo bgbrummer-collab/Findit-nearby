@@ -31,7 +31,7 @@ await product.click();
 await page.waitForFunction(()=>/What it does/i.test(document.querySelector('#fxStableBody')?.innerText||'')&&/Adds moisture/i.test(document.querySelector('#fxStableBody')?.innerText||''),null,{timeout:7000});
 let txt=await page.locator('#fxStableBody').innerText();
 if(!/Pros/i.test(txt)||!/Cons \/ considerations/i.test(txt)||!/curly hair/i.test(txt))throw Error(`Product info incomplete: ${txt.slice(0,700)}`);
-if(!/Verified retailer prices/i.test(txt)||!/Loot\.co\.za/i.test(txt)||!/R\s?200/i.test(txt))throw Error(`Verified exact-product price missing from Product Information: ${txt.slice(0,900)}`);
+if(!/Best verified online price/i.test(txt)||!/Loot\.co\.za/i.test(txt)||!/R\s?200/i.test(txt))throw Error(`Verified exact-product price missing from Product Information: ${txt.slice(0,900)}`);
 await page.locator('#fxStableModal .fx-stable-close').click();
 
 const compare=page.locator('#finditExactShell [data-fx="compare"],#finditExactShell [data-fxnav="compare"]').filter({visible:true}).first();
