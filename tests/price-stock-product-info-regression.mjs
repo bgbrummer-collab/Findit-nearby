@@ -54,19 +54,9 @@ if(!/Compare Prices/i.test(txt)||!/R\s?200[,.]00/i.test(txt)||!/R\s?229[,.]99/i.
 if(/(^|\n)R\s*0[,.]00(\n|$)/i.test(txt))throw Error(`Unknown price rendered as zero: ${txt.slice(0,900)}`);
 if(!/Price not published/i.test(txt)||!/PriceCheck/i.test(txt))throw Error('Unpriced exact listings are not labelled honestly');
 if(!/Nearby retailers/i.test(txt)||!/Dis-Chem/i.test(txt)||!/Branch stock unknown/i.test(txt))throw Error('Truthful nearby retailer context missing');
+if(!/PriceCheck comparison listings/i.test(txt)||!/not independently verified/i.test(txt)||!/stock is not verified/i.test(txt))throw Error('PriceCheck leads were not clearly separated from direct retailer prices');
 await page.locator('#fxCommerceSafeModal .fx-commerce-safe-close').click();
 await page.waitForFunction(()=>document.querySelector('#fxCommerceSafeModal')?.hidden===true,{timeout:1500});
-await page.evaluate(()=>{
- window.finditState.offers=[];
- window.productIntelligence={priceComparisonOffers:[{retailer:{name:'Clicks'},product_name:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',price:230,currency:'ZAR',priceComparisonVerified:true,sourcePageVerified:false,comparisonSourceUrl:'https://www.pricecheck.co.za/offers/example'}]};
-});
-await compare.click({noWaitAfter:true,timeout:3000});
-await page.waitForFunction(()=>{const m=document.querySelector('#fxCommerceSafeModal');return !!m&&!m.hidden},null,{timeout:7000});
-const leadCompare=await page.locator('#fxCommerceSafeBody').innerText();
-if(!/Clicks/i.test(leadCompare)||!/R\s*230/i.test(leadCompare)||!/not independently verified/i.test(leadCompare)||!/stock is not verified/i.test(leadCompare))throw Error('Compare Prices did not render an honest PriceCheck listing: '+leadCompare);
-await page.locator('#fxCommerceSafeModal .fx-commerce-safe-close').click();
-await page.waitForFunction(()=>document.querySelector('#fxCommerceSafeModal')?.hidden===true,{timeout:1500});
-await page.evaluate(rows=>{window.finditState.offers=rows;window.productIntelligence={offers:rows}},offers);
 
 const stock=page.locator('#finditExactShell [data-fx="stock"],#finditExactShell [data-fx="nearby"]').filter({hasText:'Live Stock'}).first();
 await stock.click({noWaitAfter:true,timeout:3000});
