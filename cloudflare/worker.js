@@ -269,7 +269,7 @@ async function computeProductIntelligence(request,body,query,env){
   // Never present missing-price listings as verified priced offers.
   if(Array.isArray(payload?.offers))payload.offers=verifiedCommerceOffers(payload.offers);
   const identity=commerceIdent(body);
-  const country=String(body.country||request.headers.get('cf-ipcountry')||'ZA').trim().toUpperCase();
+  const country=String(body.country||request.cf?.country||request.headers.get('cf-ipcountry')||'ZA').trim().toUpperCase();
   const hasDirectPrice=Array.isArray(payload?.offers)&&payload.offers.some(o=>Number(o?.price)>0&&o?.verified===true&&o?.sourcePageVerified===true);
   if(status===200&&country==='ZA'&&!identity.requiresModelConfirmation&&!hasDirectPrice){
     try{
