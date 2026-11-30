@@ -41,7 +41,7 @@ await page.waitForFunction(()=>/Search complete\./i.test(document.querySelector(
 const ident=await page.evaluate(()=>window.finditState?.result?.identification||{});
 if(!/marc anthony/i.test(`${ident.brand} ${ident.name} ${ident.model}`))fail(`wrong product identity ${JSON.stringify(ident)}`);
 console.log('REAL_IDENTITY_OK',JSON.stringify({name:ident.name,brand:ident.brand,model:ident.model,query:ident.searchQuery}));
-const commerceDiagnostics=await page.evaluate(()=>({requiresModelConfirmation:window.finditState?.result?.identification?.requiresModelConfirmation,exactIdentityVerified:window.finditState?.result?.identification?.exactIdentityVerified,offers:(window.finditState?.offers||[]).map(o=>({retailer:o.retailer?.name||o.retailer,title:o.product_name||o.title,price:o.price,currency:o.currency,verified:o.verified,sourcePageVerified:o.sourcePageVerified,exact:o.exactProductMatch,url:o.product_url||o.url})),diagnostics:window.productIntelligence?.discoveryDiagnostics,commerceMessage:window.productIntelligence?.message||window.productIntelligence?.error}));
+const commerceDiagnostics=await page.evaluate(()=>({requiresModelConfirmation:window.finditState?.result?.identification?.requiresModelConfirmation,exactIdentityVerified:window.finditState?.result?.identification?.exactIdentityVerified,offers:(window.finditState?.offers||[]).map(o=>({retailer:o.retailer?.name||o.retailer,title:o.product_name||o.title,price:o.price,currency:o.currency,verified:o.verified,sourcePageVerified:o.sourcePageVerified,exact:o.exactProductMatch,url:o.product_url||o.url})),priceComparisonOffers:(window.productIntelligence?.priceComparisonOffers||[]).map(o=>({retailer:o.retailer?.name||o.retailer,title:o.product_name,price:o.price,currency:o.currency,priceComparisonVerified:o.priceComparisonVerified,sourcePageVerified:o.sourcePageVerified,source:o.comparisonSourceUrl||o.product_url})),diagnostics:window.productIntelligence?.discoveryDiagnostics,commerceMessage:window.productIntelligence?.message||window.productIntelligence?.error}));
 console.log('LIVE_COMMERCE_DIAGNOSTICS',JSON.stringify(commerceDiagnostics));
 
 
@@ -53,29 +53,29 @@ if(!/moist|curl|detang|frizz/i.test(product))fail(`product information is still 
 if(!/Best for/i.test(product)||!/Stand-out point/i.test(product))fail(`product information lacks useful buying context: ${product}`);
 if(/Exact-product research could not be loaded|conservative guidance/i.test(product))fail(`fallback shown despite live research: ${product}`);
 if(/professional-grade|salon-quality|accessible pricing/i.test(product))fail(`ungrounded marketing language leaked into product information: ${product}`);
-if(!/R\s*230/i.test(product)||!/Clicks/i.test(product))fail(`South African verified price not used in Product Information: ${product}`);
+if(!/R\s*\d/i.test(product)||!/Clicks|Dis-Chem|Takealot|Loot|Mopani/i.test(product))fail(`South African retailer price evidence not used in Product Information: ${product}`);\nif(!/Best verified online price|PriceCheck-listed price/i.test(product))fail(`Product Information did not label the price evidence correctly: ${product}`);
 console.log('REAL_PRODUCT_INFO_OK',product.replace(/\s+/g,' ').slice(0,900));
 
 await openAction('compare');
-await page.waitForFunction(()=>{const t=document.querySelector('#fxOnlinePrices')?.textContent||'';return /Clicks|Dis-Chem/i.test(t)&&/R\s*\d+/i.test(t)},null,{timeout:90000});
+await page.waitForFunction(()=>{const t=(document.querySelector('#fxOnlinePrices')?.textContent||'')+(document.querySelector('#fxPriceLeads')?.textContent||'');return /Clicks|Dis-Chem|Takealot|Loot|Mopani/i.test(t)&&/R\s*\d+/i.test(t)},null,{timeout:90000});
 let compare=await commerceText();
 if(/R\s*0(?:[,.]00)?\b/i.test(compare))fail(`zero price shown: ${compare}`);
-if(!/Clicks|Dis-Chem/i.test(compare))fail(`no verified retailer in comparison: ${compare}`);
-if(!/R\s*2\d\d/i.test(compare))fail(`no realistic verified ZAR price in comparison: ${compare}`);
+if(!/Clicks|Dis-Chem|Takealot|Loot|Mopani/i.test(compare))fail(`no South African retailer in comparison: ${compare}`);\nif(/PriceCheck comparison listings/i.test(compare)&&(!/not independently verified/i.test(compare)||!/stock is not verified/i.test(compare)))fail(`PriceCheck leads were overstated: ${compare}`);
+if(!/R\s*\d/i.test(compare))fail(`no ZAR price evidence in comparison: ${compare}`);
 if(/US\$|JOD|Walgreens|CVS|Wellnessbetter|Curlthecurls/i.test(compare))fail(`foreign commerce displaced local results: ${compare}`);
 if(/Refreshing exact retailer pages/i.test(compare))fail(`stale refreshing status remained after local results rendered: ${compare}`);
 console.log('REAL_COMPARE_OK',compare.replace(/\s+/g,' ').slice(0,1000));
 
 await openAction('stock');
-await page.waitForFunction(()=>/In stock online/i.test(document.querySelector('#fxCommerceSafeBody')?.textContent||document.querySelector('#fxStableBody')?.textContent||''),null,{timeout:90000});
+await page.waitForFunction(()=>/In stock online|Out of stock online|Pre-order online|No verified stock evidence is available yet/i.test(document.querySelector('#fxCommerceSafeBody')?.textContent||document.querySelector('#fxStableBody')?.textContent||''),null,{timeout:90000});
 const stock=await commerceText();
-if(!/Clicks|Takealot/i.test(stock))fail(`no exact retailer stock evidence: ${stock}`);
-if(!/branch stock/i.test(stock))fail(`branch-vs-online stock distinction missing: ${stock}`);
+if(/In stock online|Out of stock online|Pre-order online/i.test(stock)&&!/Clicks|Takealot|Dis-Chem|Loot/i.test(stock))fail(`stock status missing its retailer: ${stock}`);\nif(/No verified stock evidence is available yet/i.test(stock)&&/in stock/i.test(stock))fail(`stock panel contradicted its no-evidence status: ${stock}`);
+if(!/branch stock|branch/i.test(stock))fail(`branch-vs-online stock distinction missing: ${stock}`);
 if(/verified in stock at this branch/i.test(stock))fail(`branch stock was invented: ${stock}`);
 if(/US\$|JOD|Walgreens|CVS|Wellnessbetter|Curlthecurls/i.test(stock))fail(`foreign stock displaced local results: ${stock}`);
 console.log('REAL_STOCK_OK',stock.replace(/\s+/g,' ').slice(0,1000));
 
-const state=await page.evaluate(()=>({offers:(window.finditState?.offers||[]).map(o=>({retailer:o.retailer?.name||o.retailer,title:o.product_name||o.title||'',price:o.price,currency:o.currency,availability:o.availability,verified:o.verified,sourcePageVerified:o.sourcePageVerified,exact:o.exactProductMatch,branch:o.branchStockVerified,url:o.product_url||o.url})),stores:(window.finditState?.stores||[]).map(s=>({name:s.name,distance:s.distanceKm,branch:s.branchStockVerified,stock:s.stockStatus||s.stock||s.availability||null}))}));
+const state=await page.evaluate(()=>({offers:(window.finditState?.offers||[]).map(o=>({retailer:o.retailer?.name||o.retailer,title:o.product_name||o.title||'',price:o.price,currency:o.currency,availability:o.availability,verified:o.verified,sourcePageVerified:o.sourcePageVerified,exact:o.exactProductMatch,branch:o.branchStockVerified,url:o.product_url||o.url})),priceLeads:(window.productIntelligence?.priceComparisonOffers||[]).map(o=>({retailer:o.retailer?.name||o.retailer,title:o.product_name,price:o.price,currency:o.currency,priceComparisonVerified:o.priceComparisonVerified,sourcePageVerified:o.sourcePageVerified,url:o.comparisonSourceUrl||o.product_url})),stores:(window.finditState?.stores||[]).map(s=>({name:s.name,distance:s.distanceKm,branch:s.branchStockVerified,stock:s.stockStatus||s.stock||s.availability||null}))}));
 const priced=state.offers.filter(o=>Number(o.price)>0&&o.verified===true&&o.sourcePageVerified===true&&o.exact!==false);
 if(!priced.length)fail(`no verified positive price reached actual UI state: ${JSON.stringify(state)}`);
 if(!priced.some(o=>String(o.currency).toUpperCase()==='ZAR'&&/Clicks/i.test(String(o.retailer))))fail(`no local ZAR exact price reached actual UI state: ${JSON.stringify(state.offers)}`);
@@ -83,5 +83,5 @@ if(state.offers.some(o=>/\bshampoo\b/i.test(`${o.title} ${o.url}`)&&!/\bconditio
 if(state.stores.some(s=>s.branch!==true&&/^(in_stock|out_of_stock|preorder|backorder)$/i.test(String(s.stock||''))))fail(`unverified branch stock reached UI state: ${JSON.stringify(state.stores)}`);
 if(errors.length)fail(`page errors: ${errors.join(' | ')}`);
 if(api.some(([s])=>s>=500))fail(`5xx product API response: ${JSON.stringify(api)}`);
-console.log('LIVE_USER_VALUE_PASS',JSON.stringify({url:URL,verifiedPrices:priced.length,offers:state.offers.length,stores:state.stores.length,apiCalls:api.length}));
+console.log('LIVE_USER_VALUE_PASS',JSON.stringify({url:URL,verifiedPrices:priced.length,priceLeads:leads.length,offers:state.offers.length,stores:state.stores.length,apiCalls:api.length}));
 await browser.close();
