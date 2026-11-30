@@ -62,7 +62,33 @@
     if(priceLeads.length)root.insertAdjacentHTML('beforeend',`<section class="result-note" style="margin-top:12px"><strong>PriceCheck-listed prices · retailer pages not independently verified</strong><div class="offer-list">${priceLeads.map(o=>{const retailer=o.retailer?.name||o.retailer||'Retailer',source=o.comparisonSourceUrl||o.product_url;return `<article class="offer-card"><div><h4>${esc(o.product_name||'Possible exact product')}</h4><p>${esc(retailer)}</p><p>PriceCheck comparison listing · stock not verified</p>${validUrl(source)?`<a href="${esc(source)}" target="_blank" rel="noopener noreferrer">View PriceCheck source →</a>`:''}</div><div class="price">${esc(money(o.price,o.currency||'ZAR'))}</div></article>`}).join('')}</div></section>`);
     const s=S();if(s)s.offers=offers}
 
-  async function refineExactIdentity(i,id){const s=S();if(!s?.file)return false;const fd=new FormData();fd.append('image',s.file);const visible=Array.isArray(i?.visibleText)?i.visibleText.slice(0,6).join(', '):clean(i?.visibleText);const features=Array.isArray(i?.features)?i.features.slice(0,5).join(', '):'';const base=[i?.name||i?.object,i?.brand&&`brand ${i.brand}`,i?.model&&`model ${i.model}`,visible&&`visible ${visible}`,features&&`features ${features}`].filter(Boolean).join('; ').slice(0,290);fd.append('baseIdentification',base);const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);try{const r=await fetch('/api/official-brand-intelligence?action=exact',{method:'POST',body:fd,signal:c.signal});const d=await r.json().catch(()=>({}));if(id!==runId)return false;if(!r.ok||d.blocked||d.exactFound!==true||Number(d.confidence||0)<.76||!clean(d.productName))return false;exactIdentity=d;i.exactIdentityVerified=true;i.exactIdentityConfidence=Number(d.confidence||0);i.name=clean(d.productName)||i.name;i.brand=clean(d.brand)||i.brand;i.model=clean(d.model)||i.model;i.searchQuery=clean(d.searchQuery)||clean(d.productName)||i.searchQuery;i.exactIdentityEvidence=Array.isArray(d.evidence)?d.evidence:[];try{renderIdentification(i)}catch(e){console.warn('Identification render skipped',e)}return true}catch(e){console.warn('Exact identity verification unavailable',e);return false}finally{clearTimeout(t)}}
+  async function refineExactIdentity(i,id){
+    const state=S();if(!state?.file||!i?.brand||Number(i?.confidence||0)<.7)return false;
+    const visible=visibleEvidence(i),brand=norm(i.brand),brandTokens=brand.split(' ');
+    const modelTokens=[...new Set(norm([i.model,i.name].filter(Boolean).join(' ')).split(' ').filter(t=>t.length>2&&!brandTokens.includes(t)&&!['conditioner','headphones','headset','microphone','shoe','shoes','sneaker','product','item','device','router','extender','glasses','eyewear'].includes(t)))];
+    if(!visible||!brandTokens.every(t=>visible.includes(t))||modelTokens.length<1)return false;
+    const labelHits=modelTokens.filter(t=>visible.includes(t)).length;
+    if(labelHits<Math.min(2,modelTokens.length))return false;
+    const body={identification:i,name:i.name||i.object||'',brand:i.brand,model:i.model,category:i.category,retailCategory:i.retailCategory,searchQuery:i.searchQuery||i.name||i.object,visibleText:Array.isArray(i.visibleText)?i.visibleText:[],features:Array.isArray(i.features)?i.features:[]};
+    const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),22000);
+    try{
+      const response=await fetch('/api/product-insights',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(body),signal:ctl.signal,cache:'no-store'});
+      const data=await response.json().catch(()=>({}));
+      if(id!==runId||!response.ok||data.blocked||data.researched!==true||!Array.isArray(data.sources))return false;
+      const matchingSource=data.sources.find(source=>{
+        if(!validUrl(source?.url))return false;
+        const url=decodeURIComponentSafe(source.url),hay=norm(String(source.title||'')+' '+url),hits=modelTokens.filter(token=>hay.includes(token)).length;
+        return brandTokens.every(token=>hay.includes(token))&&hits>=Math.min(2,modelTokens.length);
+      });
+      if(!matchingSource)return false;
+      i.exactIdentityVerified=true;
+      i.exactIdentityConfidence=Math.max(.9,Number(i.confidence||0));
+      i.exactIdentityEvidence=['Visible printed label matches the product brand and model words','Independent product source matches the same model identity','Source: '+clean(matchingSource.title||matchingSource.url)];
+      try{renderIdentification(i)}catch(e){console.warn('Exact identity evidence render skipped',e)}
+      return true;
+    }catch(e){console.warn('Source-backed exact identity check unavailable',e);return false}
+    finally{clearTimeout(timer)}
+  }
 
   function offerForStore(store){const sk=retailerKey(store?.name);if(!sk)return null;return(Array.isArray(S()?.offers)?S().offers:[]).find(o=>retailerKey(o.retailer)===sk)||null}
   function sizedItem(){const i=S()?.result?.identification||{};return /shoe|sneaker|footwear|clothing|shirt|dress|pants|jeans/i.test([i.category,i.retailCategory,i.object,i.name].filter(Boolean).join(' '))}
