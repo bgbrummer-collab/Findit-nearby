@@ -21,7 +21,7 @@ import { marcAnthonyConditionerCandidates } from '../lib/price-comparison-discov
 import { answerFromEvidence } from '../lib/assistant-answer.js';
 import { reconcileVision } from '../lib/vision-consensus.js';
 import { branchHours } from '../lib/store-hours.js';
-import { verifiedPricedOffers } from '../lib/verified-priced-offers.js';
+import { verifiedCommerceOffers } from '../lib/verified-priced-offers.js';
 import productIntelligenceCore, { ident as commerceIdent, productFamily, productVariantConflict, identityMatches, structuredProduct, structuredProductNodes, retailerCandidateUrls, structuredIdentityScore } from '../lib/product-intelligence-core.js';
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const HF_MODELS = ['CohereLabs/aya-vision-32b:cohere','CohereLabs/command-a-vision-07-2025:cohere'];
@@ -267,7 +267,7 @@ async function computeProductIntelligence(request,body,query,env){
   catch(e){console.error('Cloudflare commerce',e);return json({ok:true,matched:false,offers:[],retailerStatus:[],webRetailers:[],error:'Retailer discovery temporarily unavailable'},200)}
   // A retailer page can confirm the product without confirming a price or branch stock.
   // Never present missing-price listings as verified priced offers.
-  if(Array.isArray(payload?.offers))payload.offers=verifiedPricedOffers(payload.offers);
+  if(Array.isArray(payload?.offers))payload.offers=verifiedCommerceOffers(payload.offers);
   const identity=commerceIdent(body);
   const broadMarcAnthony=/marc\s+anthony/i.test([identity.brand,identity.name,identity.object,identity.searchQuery].join(' '))&&/conditioner/i.test([identity.name,identity.object,identity.searchQuery].join(' '))&&!/(?:3x|moisture|triple\s+blend|strictly\s+curls|biotin|big\s+volume|grow\s+long|curl\s+envy|argan|coconut|shea|bye\s+bye\s+frizz)/i.test([identity.model,identity.name,identity.searchQuery].join(' '));
   if(status===200&&broadMarcAnthony){try{const variants=await marcAnthonyConditionerCandidates(identity);if(variants.length)payload={...payload,variantCandidates:variants,variantSelectionRequired:true}}catch(e){console.error('Marc Anthony variant discovery',e)}}
