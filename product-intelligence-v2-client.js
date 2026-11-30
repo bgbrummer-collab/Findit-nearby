@@ -3,7 +3,7 @@
  const valid=v=>{try{const u=new URL(v);return /^https?:$/.test(u.protocol)}catch{return false}};
  const money=(n,c='ZAR')=>{if(n==null||!Number.isFinite(Number(n)))return'Price not published';try{return new Intl.NumberFormat(undefined,{style:'currency',currency:c}).format(Number(n))}catch{return`${c} ${Number(n).toFixed(2)}`}};
  const when=v=>{if(!v)return'';const d=new Date(v);if(Number.isNaN(d.getTime()))return'';return d.toLocaleString([], {dateStyle:'medium',timeStyle:'short'})};
- const byPrice=a=>(Array.isArray(a)?a:[]).filter(x=>Number.isFinite(Number(x?.price))).sort((x,y)=>Number(x.price)-Number(y.price));
+ const byPrice=a=>(Array.isArray(a)?a:[]).filter(x=>x?.price!==null&&x?.price!==undefined&&x?.price!==''&&Number.isFinite(Number(x.price))&&Number(x.price)>0).sort((x,y)=>Number(x.price)-Number(y.price));
  let activeIdentity=null;
  const identityKey=i=>[i?.brand,i?.model,i?.name||i?.object].filter(Boolean).join(' ').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
  function stockLabel(o){const x=String(o?.availability||'').toLowerCase();if(o?.branchStockVerified)return x==='out_of_stock'?'Out of stock at this branch':'In stock at this branch';if(x==='in_stock')return'Available online';if(x==='out_of_stock')return'Out of stock online';if(x==='preorder')return'Pre-order online';return'Online availability not published'}
