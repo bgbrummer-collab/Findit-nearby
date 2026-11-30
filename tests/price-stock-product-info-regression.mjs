@@ -44,7 +44,7 @@ const leadText=await page.locator('#fxStableResearch').innerText();
 if(!/PriceCheck-listed price/i.test(leadText)||!/not independently verified at retailer/i.test(leadText)||!/Clicks/i.test(leadText)||!/R\s*230/i.test(leadText))throw Error('PriceCheck price lead was missing or overstated: '+leadText);
 if(/Best verified online price/i.test(leadText))throw Error('PriceCheck comparison lead was incorrectly labelled as a verified retailer price');
 await page.locator('#fxStableModal .fx-stable-close').click();
-await page.evaluate(rows=>{window.finditState.offers=rows;window.productIntelligence={offers:rows}},offers);
+await page.evaluate((rows,leads)=>{window.finditState.offers=rows;window.productIntelligence={offers:rows,priceComparisonOffers:leads}},offers,priceLeads);
 
 const compare=page.locator('#finditExactShell [data-fx="compare"],#finditExactShell [data-fxnav="compare"]').filter({visible:true}).first();
 await compare.click({noWaitAfter:true,timeout:3000});
