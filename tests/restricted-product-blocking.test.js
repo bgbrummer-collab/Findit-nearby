@@ -12,5 +12,7 @@ test('restricted product searches are blocked before external discovery',async t
  assert.equal(info.status,403);
  const compare=await call('/api/product-intelligence-v2',{identification:{name:'pesticide concentrate',brand:'Example',category:'garden'}});
  assert.equal(compare.status,403);
+ const nearby=await call('/api/nearby',{lat:-25.75,lon:28.19,identification:{name:'pesticide concentrate',category:'garden'}});
+ assert.equal(nearby.status,403);
  assert.equal(fetchCalls,0,'blocked queries must not trigger external lookups');
 });
