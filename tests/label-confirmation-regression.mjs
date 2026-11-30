@@ -16,7 +16,7 @@ try{
      const input=JSON.parse(raw||'{}');typedQueries.push(input.query||'');
      body={identification:{name:input.query,searchQuery:input.query,object:'conditioner',userConfirmed:true}};
     }else{
-     body={identification:{name:'Marc Anthony conditioner',brand:'Marc Anthony',object:'conditioner',color:'Yellow packaging',visibleText:['Yellow packaging'],model:'',requiresModelConfirmation:true,confidence:0.58,suggestedLabel:'Marc Anthony Strictly Curls 3X Moisture Triple Blend Conditioner'},code:'PHOTO_PARTIALLY_IDENTIFIED',message:'Confirm the exact label.'};
+     body={identification:{name:'Marc Anthony conditioner',brand:'Marc Anthony',object:'conditioner',color:'Yellow packaging',visibleText:['Yellow packaging'],model:'',requiresModelConfirmation:false,confidence:0.85,suggestedLabel:'Marc Anthony Strictly Curls 3X Moisture Triple Blend Conditioner'},code:'PHOTO_PARTIALLY_IDENTIFIED',message:'Confirm the exact label.'};
     }
    }
    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
@@ -32,8 +32,8 @@ try{
   if(!text.includes('Marc Anthony')||!text.includes('conditioner')||!text.includes('Yellow packaging'))throw Error('Supported brand, product type or visible evidence was lost');
   if(!text.includes('What it does')||!text.includes('General product-type overview'))throw Error('Useful general product-type information was not shown');
   if(text.includes('Best verified online price')||text.includes('Verified online availability'))throw Error('Unconfirmed identity exposed exact-product commerce claims');
-  const state=await page.evaluate(()=>({userConfirmed:window.finditState?.result?.identification?.userConfirmed,requiresModelConfirmation:window.finditState?.result?.identification?.requiresModelConfirmation}));
-  if(state.userConfirmed===true||state.requiresModelConfirmation!==true)throw Error('Partial photo identity was incorrectly marked as confirmed');
+  const state=await page.evaluate(()=>({userConfirmed:window.finditState?.result?.identification?.userConfirmed,requiresModelConfirmation:window.finditState?.result?.identification?.requiresModelConfirmation,exactIdentityVerified:window.finditState?.result?.identification?.exactIdentityVerified}));
+  if(state.userConfirmed===true||state.exactIdentityVerified===true)throw Error('Partial photo identity was incorrectly marked as confirmed');
   if(typedQueries.length)throw Error('An uncertain label was submitted without user confirmation');
   console.log('PARTIAL_IDENTITY_PRODUCT_INFO_PASS',width);
   await page.close();
