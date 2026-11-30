@@ -42,7 +42,8 @@
  }
 
  function priceComparisonCards(rows){
-  if(!Array.isArray(rows)||!rows.length)return'';
+  rows=Array.isArray(rows)?rows.filter(o=>o?.priceComparisonVerified===true&&o?.sourcePageVerified===false&&Number(o.price)>0):[];
+  if(!rows.length)return'';
   return '<section class="pi-section" id="piPriceComparisonLeads"><div class="pi-section-head"><strong>Price comparison leads</strong><span>Listed on PriceCheck South Africa; retailer prices have not been independently checked by FindIt.</span></div>'+rows.slice(0,8).map(o=>{
    const retailer=o.retailer?.name||o.retailer||'Retailer',title=o.product_name||'Possible exact product listing',price=money(o.price,o.currency||'ZAR'),source=o.comparisonSourceUrl||o.product_url;
    return '<article class="pi-offer"><div><h4>'+esc(title)+'</h4><p>'+esc(retailer)+'</p><div class="pi-meta"><span>PriceCheck-listed price</span><span>Retailer page not independently verified</span><span>Stock not verified</span></div><div class="pi-actions">'+(valid(source)?'<a href="'+esc(source)+'" target="_blank" rel="noopener noreferrer">View PriceCheck source</a>':'')+'</div></div><div class="pi-price">'+esc(price)+'</div></article>';
