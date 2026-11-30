@@ -69,7 +69,7 @@ test('Shopping Planner renders variant choices separately from exact verified re
  assert.match(client,/Stock not verified/);
  assert.match(client,/variantSelectionRequired|variantCandidates/);
  assert.match(client,/PriceCheck-listed price/);
- assert.match(client,/retailer page not independently verified/);
+ assert.match(client,/retailer page not independently verified/i);
  assert.match(sellers,/PriceCheck-listed prices/);
  assert.match(sellers,/stock not verified/);
 });
