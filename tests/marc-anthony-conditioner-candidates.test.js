@@ -68,3 +68,30 @@ test('Shopping Planner renders variant choices separately from exact verified re
  assert.match(client,/Stock not verified/);
  assert.match(client,/variantSelectionRequired|variantCandidates/);
 });
+
+
+test('exact South African product lookup returns clearly separated PriceCheck price leads when retailer pages cannot be verified',async t=>{
+ const page=[
+  'Comparing offers for Marc Anthony Strictly Curls 3X Moisture Triple Blend Conditioner 250ml',
+  'Clicks',
+  'Marc Anthony Strictly Curls 3X Moisture Triple Blend Conditioner 250ml',
+  'R 230.00',
+  'PriceCheck South Africa'
+ ].join('\n');
+ t.mock.method(globalThis,'fetch',async input=>{
+  const target=String(input);
+  if(target.startsWith('https://r.jina.ai/https://www.pricecheck.co.za/offers/208040553/'))return new Response(page,{status:200,headers:{'content-type':'text/plain'}});
+  if(target.includes('bing.com/search'))return new Response('<rss/>',{status:200,headers:{'content-type':'application/xml'}});
+  return new Response('',{status:404});
+ });
+ const response=await worker.fetch(new Request('https://findit.test/api/product-intelligence-v2',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({identification:{brand:'Marc Anthony',name:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',model:'Strictly Curls Triple Blend',object:'conditioner',category:'beauty',retailCategory:'beauty',searchQuery:'Marc Anthony Strictly Curls 3X Moisture Triple Blend Conditioner 250ml',requiresModelConfirmation:false},lat:-25.75,lon:28.19})}),{});
+ const data=await response.json();
+ const lead=(data.priceComparisonOffers||[]).find(x=>x.retailer?.name==='Clicks');
+ assert.ok(lead,JSON.stringify(data));
+ assert.equal(lead.price,230);
+ assert.equal(lead.currency,'ZAR');
+ assert.equal(lead.priceComparisonVerified,true);
+ assert.equal(lead.sourcePageVerified,false);
+ assert.equal(lead.availability,null);
+ assert.equal((data.offers||[]).some(x=>x.retailer?.name==='Clicks'),false,'comparison evidence must not be promoted to a verified retailer page');
+});
