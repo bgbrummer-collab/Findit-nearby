@@ -22,7 +22,7 @@ await page.evaluate((offers)=>{
  window.finditState=window.finditState||{};
  window.finditState.result={identification:i};window.finditState.offers=offers;
  window.finditState.stores=[{name:'Clicks',distanceKm:2.1,address:'Pretoria',branchStockVerified:false,branchPriceVerified:false},{name:'Woolworths',distanceKm:2.4,address:'Pretoria',branchStockVerified:false,branchPriceVerified:false},{name:'Dis-Chem',distanceKm:5.6,address:'Pretoria',branchStockVerified:false,branchPriceVerified:false},{name:'Makro',distanceKm:7.8,address:'Pretoria',branchStockVerified:false,branchPriceVerified:false}];
- window.productIntelligence={offers};
+ window.productIntelligence={offers,priceComparisonOffers:priceLeads};
  document.dispatchEvent(new CustomEvent('findit:results-rendered',{detail:{result:window.finditState.result}}));document.dispatchEvent(new CustomEvent('findit:dashboard-sync'));document.dispatchEvent(new CustomEvent('findit:nearby-updated'));
 },offers);
 await page.waitForTimeout(350);
