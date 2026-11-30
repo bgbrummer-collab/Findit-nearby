@@ -49,6 +49,7 @@ await page.evaluate(rows=>{window.finditState.offers=rows;window.productIntellig
 const compare=page.locator('#finditExactShell [data-fx="compare"],#finditExactShell [data-fxnav="compare"]').filter({visible:true}).first();
 await compare.click({noWaitAfter:true,timeout:3000});
 await page.waitForFunction(()=>/Loot\.co\.za/i.test(document.querySelector('#fxCommerceSafeBody')?.innerText||''),null,{timeout:7000});
+await page.waitForFunction(()=>/Clicks/i.test(document.querySelector('#fxPriceLeads')?.textContent||'')&&/230/i.test(document.querySelector('#fxPriceLeads')?.textContent||''),null,{timeout:7000});
 txt=await page.locator('#fxCommerceSafeBody').innerText();
 if(!/Compare Prices/i.test(txt)||!/R\s?200[,.]00/i.test(txt)||!/R\s?229[,.]99/i.test(txt))throw Error(`Real prices missing: ${txt.slice(0,900)}`);
 if(/(^|\n)R\s*0[,.]00(\n|$)/i.test(txt))throw Error(`Unknown price rendered as zero: ${txt.slice(0,900)}`);
