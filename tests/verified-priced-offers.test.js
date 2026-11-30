@@ -24,5 +24,5 @@ test('verified stock-only exact retailer pages are retained without creating a p
  const unverified={retailer:'Unverified',price:null,availability:'in_stock',verified:true,sourcePageVerified:false,exactProductMatch:true};
  const wrongProduct={retailer:'Different product',price:149,availability:'in_stock',verified:true,sourcePageVerified:true,exactProductMatch:false};
  assert.deepEqual(verifiedCommerceOffers([priced,stockOnly,unverified,wrongProduct]),[priced,stockOnly]);
- assert.deepEqual(verifiedPricedOffers([priced,stockOnly,unverified,wrongProduct]),[priced,wrongProduct]);
+ assert.deepEqual(verifiedPricedOffers([priced,stockOnly,unverified,wrongProduct]),[priced]);
 });
