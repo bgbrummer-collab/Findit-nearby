@@ -54,7 +54,7 @@ try{
  await exactPage.locator('#fxSearchNow').click();
  await exactPage.waitForFunction(()=>/Search complete\./i.test(document.querySelector('#fxStatus')?.textContent||''),null,{timeout:30000});
  const exactState=await exactPage.evaluate(()=>window.finditState?.result?.identification||{});
- if(exactState.exactIdentityVerified!==true)throw Error('Visible label and matching product source did not verify the exact model: '+JSON.stringify(exactState));
+ if(exactState.exactIdentityVerified!==true)throw Error('Visible label and matching product source did not verify the exact model: '+JSON.stringify({exactState,diagnostic:await exactPage.evaluate(()=>window.finditExactIdentityDiagnostic)}));
  if(!Array.isArray(exactState.exactIdentityEvidence)||!exactState.exactIdentityEvidence.some(x=>/source matches/i.test(x)))throw Error('Exact identity evidence did not record the source match');
  console.log('LABEL_SOURCE_EXACT_IDENTITY_PASS');
  await exactPage.close();
