@@ -273,8 +273,7 @@ async function computeProductIntelligence(request,body,query,env){
   // Keep exact retailer pages that verify stock even when no price is published.
   // Price-only UI filters still require a positive, independently verified price.
   if(Array.isArray(payload?.offers))payload.offers=verifiedCommerceOffers(payload.offers);
-  const hasDirectPrice=Array.isArray(payload?.offers)&&payload.offers.some(o=>Number(o?.price)>0&&o?.verified===true&&o?.sourcePageVerified===true);
-  if(status===200&&country==='ZA'&&!identity.requiresModelConfirmation&&!hasDirectPrice){
+  if(status===200&&country==='ZA'&&!identity.requiresModelConfirmation){
     try{
       const priceComparisonOffers=await withTimeout(comparisonPromise,14000,'PRICE_COMPARISON_TIMEOUT');
       if(Array.isArray(priceComparisonOffers)&&priceComparisonOffers.length)payload={...payload,priceComparisonOffers};
