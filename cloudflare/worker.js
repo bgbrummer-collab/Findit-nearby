@@ -17,7 +17,7 @@ import {foodBarcode,validGtin} from '../lib/public-barcode-catalogue.js';
 import {wooProductData} from '../lib/public-woo-products.js';
 import {officialSportsBranches} from '../lib/official-sports-branches.js';
 import { visualProductCandidates } from '../lib/visual-product-candidates.js';
-import { marcAnthonyConditionerCandidates } from '../lib/price-comparison-discovery.js';
+import { marcAnthonyConditionerCandidates, priceComparisonDiscovery } from '../lib/price-comparison-discovery.js';
 import { answerFromEvidence } from '../lib/assistant-answer.js';
 import { reconcileVision } from '../lib/vision-consensus.js';
 import { branchHours } from '../lib/store-hours.js';
@@ -269,6 +269,14 @@ async function computeProductIntelligence(request,body,query,env){
   // Never present missing-price listings as verified priced offers.
   if(Array.isArray(payload?.offers))payload.offers=verifiedCommerceOffers(payload.offers);
   const identity=commerceIdent(body);
+  const country=String(body.country||request.headers.get('cf-ipcountry')||'ZA').trim().toUpperCase();
+  const hasDirectPrice=Array.isArray(payload?.offers)&&payload.offers.some(o=>Number(o?.price)>0&&o?.verified===true&&o?.sourcePageVerified===true);
+  if(status===200&&country==='ZA'&&!identity.requiresModelConfirmation&&!hasDirectPrice){
+    try{
+      const priceComparisonOffers=await withTimeout(priceComparisonDiscovery(body),14000,'PRICE_COMPARISON_TIMEOUT');
+      if(Array.isArray(priceComparisonOffers)&&priceComparisonOffers.length)payload={...payload,priceComparisonOffers};
+    }catch(error){console.warn('Price comparison fallback unavailable',error?.message||error)}
+  }
   const broadMarcAnthony=/marc\s+anthony/i.test([identity.brand,identity.name,identity.object,identity.searchQuery].join(' '))&&/conditioner/i.test([identity.name,identity.object,identity.searchQuery].join(' '))&&!/(?:3x|moisture|triple\s+blend|strictly\s+curls|biotin|big\s+volume|grow\s+long|curl\s+envy|argan|coconut|shea|bye\s+bye\s+frizz)/i.test([identity.model,identity.name,identity.searchQuery].join(' '));
   if(status===200&&broadMarcAnthony){try{const variants=await marcAnthonyConditionerCandidates(identity);if(variants.length)payload={...payload,variantCandidates:variants,variantSelectionRequired:true}}catch(e){console.error('Marc Anthony variant discovery',e)}}
 
