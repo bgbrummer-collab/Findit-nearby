@@ -77,10 +77,11 @@ test('Shopping Planner renders variant choices separately from exact verified re
 
 test('exact South African product lookup returns clearly separated PriceCheck price leads when retailer pages cannot be verified',async t=>{
  const page=[
-  'Comparing offers for Marc Anthony Strictly Curls 3X Moisture Triple Blend Conditioner 250ml',
-  'Clicks',
-  'Marc Anthony Strictly Curls 3X Moisture Triple Blend Conditioner 250ml',
-  'R 230.00',
+  'Comparing 4 offers for Marc Anthony Strictly Curls 3X Moisture Triple Blend Conditioner 250ml',
+  'Dis-Chem','Marc Anthony 3x Moist Conditioner 250ml','R229.99',
+  'Loot.co.za','Marc Anthony Strictly Curls 3x Moisture Triple Blend Conditioner (250ml)','R250.00',
+  'Mopani Pharmacy','Marc Anthony 3x Moisture Conditioner 250ml','R199.90',
+  'takealot.com','Strictly Curls 3X Moist Conditioner 250ML','R206.00',
   'PriceCheck South Africa'
  ].join('\n');
  t.mock.method(globalThis,'fetch',async input=>{
@@ -91,12 +92,13 @@ test('exact South African product lookup returns clearly separated PriceCheck pr
  });
  const response=await worker.fetch(new Request('https://findit.test/api/product-intelligence-v2',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({identification:{brand:'Marc Anthony',name:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',model:'Strictly Curls Triple Blend',object:'conditioner',category:'beauty',retailCategory:'beauty',searchQuery:'Marc Anthony Strictly Curls 3X Moisture Triple Blend Conditioner 250ml',requiresModelConfirmation:false},lat:-25.75,lon:28.19})}),{});
  const data=await response.json();
- const lead=(data.priceComparisonOffers||[]).find(x=>x.retailer?.name==='Clicks');
+ const lead=(data.priceComparisonOffers||[]).find(x=>x.retailer?.name==='Mopani Pharmacy');
  assert.ok(lead,JSON.stringify(data));
- assert.equal(lead.price,230);
+ assert.equal(lead.price,199.9);
  assert.equal(lead.currency,'ZAR');
  assert.equal(lead.priceComparisonVerified,true);
  assert.equal(lead.sourcePageVerified,false);
  assert.equal(lead.availability,null);
- assert.equal((data.offers||[]).some(x=>x.retailer?.name==='Clicks'),false,'comparison evidence must not be promoted to a verified retailer page');
+ assert.ok(data.priceComparisonOffers.length>=4,JSON.stringify(data.priceComparisonOffers));
+ assert.equal((data.offers||[]).some(x=>x.retailer?.name==='Mopani Pharmacy'),false,'comparison evidence must not be promoted to a verified retailer page');
 });
