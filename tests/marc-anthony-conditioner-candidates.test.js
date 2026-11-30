@@ -60,6 +60,7 @@ test('Cloudflare Shopping Planner API attaches non-exact conditioner variants an
 test('Shopping Planner renders variant choices separately from exact verified retailer offers',async()=>{
  const ui=await readFile(new URL('../shopping-assistant-ui.js',import.meta.url),'utf8');
  const client=await readFile(new URL('../product-intelligence-v2-client.js',import.meta.url),'utf8');
+ const sellers=await readFile(new URL('../exact-retailer-fix.js',import.meta.url),'utf8');
  assert.match(ui,/variantCandidates:/);
  assert.match(ui,/data-choose-variant/);
  assert.match(ui,/selectShoppingVariant/);
@@ -69,6 +70,8 @@ test('Shopping Planner renders variant choices separately from exact verified re
  assert.match(client,/variantSelectionRequired|variantCandidates/);
  assert.match(client,/PriceCheck-listed price/);
  assert.match(client,/retailer page not independently verified/);
+ assert.match(sellers,/PriceCheck-listed prices/);
+ assert.match(sellers,/stock not verified/);
 });
 
 
