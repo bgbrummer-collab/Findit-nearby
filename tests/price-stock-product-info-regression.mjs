@@ -17,14 +17,14 @@ await page.route('**/api/product-intelligence**',r=>r.fulfill({status:200,conten
 await page.goto(BASE,{waitUntil:'domcontentloaded',timeout:35000});
 await page.waitForSelector('#finditExactShell',{state:'visible',timeout:15000});
 await page.waitForFunction(()=>window.__finditDashboardRetailerRelevance===true&&window.__finditCompareStockReliability===true&&window.__finditProductInfoClickFix===true,{timeout:15000});
-await page.evaluate((offers)=>{
+await page.evaluate(({offers,priceLeads})=>{
  const i={name:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',brand:'Marc Anthony',model:'Strictly Curls Triple Blend',object:'conditioner',category:'beauty',retailCategory:'beauty',searchQuery:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',summary:'A yellow squeeze tube of Marc Anthony Strictly Curls Triple Blend Conditioner, 250ml.',features:['yellow tube','squeeze tube','hair conditioner'],visibleText:['MARC ANTHONY','STRICTLY CURLS','Triple Blend CONDITIONER','Marula, Coconut + Shea','8.4 fl. oz. | 250 ml'],confidence:.97,exactIdentityVerified:true};
  window.finditState=window.finditState||{};
  window.finditState.result={identification:i};window.finditState.offers=offers;
  window.finditState.stores=[{name:'Clicks',distanceKm:2.1,address:'Pretoria',branchStockVerified:false,branchPriceVerified:false},{name:'Woolworths',distanceKm:2.4,address:'Pretoria',branchStockVerified:false,branchPriceVerified:false},{name:'Dis-Chem',distanceKm:5.6,address:'Pretoria',branchStockVerified:false,branchPriceVerified:false},{name:'Makro',distanceKm:7.8,address:'Pretoria',branchStockVerified:false,branchPriceVerified:false}];
  window.productIntelligence={offers,priceComparisonOffers:priceLeads};
  document.dispatchEvent(new CustomEvent('findit:results-rendered',{detail:{result:window.finditState.result}}));document.dispatchEvent(new CustomEvent('findit:dashboard-sync'));document.dispatchEvent(new CustomEvent('findit:nearby-updated'));
-},offers);
+},{offers,priceLeads});
 await page.waitForTimeout(350);
 console.log('PRODUCT_INFO_TEST_OFFERS',JSON.stringify(await page.evaluate(()=>({offers:window.finditState?.offers?.map(o=>({retailer:o.retailer?.name||o.retailer,price:o.price,verified:o.verified,sourcePageVerified:o.sourcePageVerified,exact:o.exactProductMatch})),windowOffers:window.productIntelligence?.offers?.length,requiresModelConfirmation:window.finditState?.result?.identification?.requiresModelConfirmation,clickFixReady:window.__finditProductInfoClickFixReady}))));
 const product=page.locator('#finditExactShell [data-fx="product"]').filter({visible:true}).first();
