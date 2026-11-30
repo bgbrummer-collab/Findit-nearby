@@ -39,7 +39,7 @@
     if(!box){box=document.createElement('div');box.id='fxStableResearch';box.className='fx-stable-row';box.style.marginTop='12px';body.appendChild(box)}
     const current=box.innerText||'';
     const missing=[];
-    if(!/What it does/i.test(current))missing.push(`<div data-fx-structure="what"><b>What it does</b><small>${genericPurpose(id())}</small></div>`);
+    if(!/What it does/i.test(current))missing.push(`<div data-fx-structure="what"><b>What it does</b><small>General product-type overview — not an exact-model claim.</small><small>${genericPurpose(id())}</small></div>`);
     if(!/\bPros\b/i.test(current))missing.push('<div data-fx-structure="pros"><h4>Pros</h4><small>Product-specific advantages are being verified from trustworthy sources.</small></div>');
     if(!/Cons|considerations/i.test(current))missing.push('<div data-fx-structure="cons"><h4>Cons / considerations</h4><small>No trustworthy product-specific downsides have been verified yet. Exact suitability can depend on the specific model or variant.</small></div>');
     if(!missing.length)return;
