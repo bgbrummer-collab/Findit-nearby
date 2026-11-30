@@ -33,6 +33,17 @@ let txt=await page.locator('#fxStableBody').innerText();
 if(!/Pros/i.test(txt)||!/Cons \/ considerations/i.test(txt)||!/curly hair/i.test(txt))throw Error(`Product info incomplete: ${txt.slice(0,700)}`);
 if(!/Best verified online price/i.test(txt)||!/Loot\.co\.za/i.test(txt)||!/R\s?200/i.test(txt))throw Error(`Verified exact-product price missing from Product Information: ${txt.slice(0,900)}`);
 await page.locator('#fxStableModal .fx-stable-close').click();
+await page.evaluate(()=>{
+ window.finditState.offers=[];
+ window.productIntelligence={priceComparisonOffers:[{retailer:{name:'Clicks'},product_name:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',price:230,currency:'ZAR',priceComparisonVerified:true,sourcePageVerified:false,comparisonSourceUrl:'https://www.pricecheck.co.za/offers/example'}]};
+});
+await product.click();
+await page.waitForFunction(()=>/PriceCheck-listed price/i.test(document.querySelector('#fxStableResearch')?.textContent||''));
+const leadText=await page.locator('#fxStableResearch').innerText();
+if(!/PriceCheck-listed price/i.test(leadText)||!/not independently verified at retailer/i.test(leadText)||!/Clicks/i.test(leadText)||!/R\s*230/i.test(leadText))throw Error('PriceCheck price lead was missing or overstated: '+leadText);
+if(/Best verified online price/i.test(leadText))throw Error('PriceCheck comparison lead was incorrectly labelled as a verified retailer price');
+await page.locator('#fxStableModal .fx-stable-close').click();
+await page.evaluate(rows=>{window.finditState.offers=rows;window.productIntelligence={offers:rows}},offers);
 
 const compare=page.locator('#finditExactShell [data-fx="compare"],#finditExactShell [data-fxnav="compare"]').filter({visible:true}).first();
 await compare.click({noWaitAfter:true,timeout:3000});
