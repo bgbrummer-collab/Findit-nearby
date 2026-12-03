@@ -4,7 +4,30 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clean=v=>String(v??'').replace(/\s+/g,' ').trim(),esc=v=>clean(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const st=()=>window.finditState||null, ident=()=>st()?.result?.identification||{};
-let typeInformation=null,informationChecklist=null;import('./lib/product-type-information.js').then(m=>{typeInformation=m.productTypeInformation;informationChecklist=m.productInformationChecklist;window.finditProductTypeOverview=i=>{const g=typeInformation(i);return g?g.overview+' '+g.buyingChecks:'';};}).catch(e=>console.error('Product guidance unavailable',e));
+let typeInformation=null,informationChecklist=null;
+function fallbackProductTypeOverview(i={}){
+ const t=[i.object,i.name,i.category,i.retailCategory].join(' ').toLowerCase();
+ const rows=[
+  [/conditioner|shampoo|hair care|curl cream/,'Hair conditioner helps hair feel softer and easier to detangle. Check the exact product range, rinse-out or leave-in type, pack size and label directions; ingredients and suitability vary by formulation.'],
+  [/shoe|sneaker|footwear|trainer/,'Shoes protect and support the feet. Check the style code, colourway, size system and fit; a photograph alone cannot confirm running suitability or exact specifications.'],
+  [/headphone|headset|earbud/,'Headphones provide private audio listening. Check the exact model, wired or wireless connection, device compatibility, fit and whether a microphone is included.'],
+  [/microphone|\\bmic\\b/,'A microphone converts sound into an audio signal for recording or amplification. Check the model marking, connector type and whether cables, a stand or other equipment are included.'],
+  [/deodorant|anti[ -]?perspirant/,'Deodorant helps control body odour; antiperspirant also helps reduce sweating. Check the exact range, format, pack volume and current label directions.'],
+  [/drill|screwdriver|power tool/,'A drill makes holes; some models can also drive screws. Check the exact model, power source, chuck capacity and whether a battery, charger and accessories are included.'],
+  [/toilet paper|toilet tissue|toilet rolls?/,'Toilet paper is disposable paper used for personal hygiene. Compare roll count, plies and sheets per roll, and check the package for fragrance or lotion.'],
+  [/paint/,'Paint coats and colours surfaces. Check the exact range, approved surfaces, finish, colour, tin volume and manufacturer application instructions.'],
+  [/shirt|jeans|dress|clothing|apparel|trousers/,'Clothing fit and comfort depend on garment cut, measurements and fabric. Check the article code, size chart, fabric composition and care label.'],
+  [/bookcase|bookshelf|sofa|chair|wardrobe|furniture/,'Furniture provides storage, seating or a work surface according to its design. Check dimensions, materials, assembly requirements and delivery access.'],
+  [/lego|building blocks|puzzle|board game|\\btoy\\b/,'Toys and construction sets support play; contents depend on the exact set. Check the model number, age guidance, included pieces and any small-parts warnings.']
+ ];
+ const row=rows.find(([re])=>re.test(t));
+ return row?row[1]:'';
+}
+window.finditProductTypeOverview=i=>{
+ const g=typeInformation?.(i);
+ return g?g.overview+' '+g.buyingChecks:fallbackProductTypeOverview(i);
+};
+import('./lib/product-type-information.js').then(m=>{typeInformation=m.productTypeInformation;informationChecklist=m.productInformationChecklist;}).catch(e=>console.error('Product guidance unavailable',e));
 let commerce=null,research=null,busy=false,owned=false,photoGeneration=0,researchPending=false,partialResearch=null,partialPending=false;
 const validUrl=v=>{try{return /^https?:$/.test(new URL(v).protocol)}catch{return false}};
 const money=o=>{if(o?.price===null||o?.price===undefined||o?.price===''||!Number.isFinite(Number(o.price))||Number(o.price)<=0)return null;if(window.finditOfferEvidence?.format)return window.finditOfferEvidence.format(o);if(!/^[A-Z]{3}$/.test(String(o.currency||'').toUpperCase()))return 'Price '+Number(o.price).toFixed(2)+' (currency unverified)';try{return new Intl.NumberFormat('en-ZA',{style:'currency',currency:o.currency.toUpperCase()}).format(Number(o.price))}catch{return o.currency+' '+o.price}};
