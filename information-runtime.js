@@ -11,14 +11,14 @@ function fallbackProductTypeOverview(i={}){
   [/conditioner|shampoo|hair care|curl cream/,'Hair conditioner helps hair feel softer and easier to detangle. Check the exact product range, rinse-out or leave-in type, pack size and label directions; ingredients and suitability vary by formulation.'],
   [/shoe|sneaker|footwear|trainer/,'Shoes protect and support the feet. Check the style code, colourway, size system and fit; a photograph alone cannot confirm running suitability or exact specifications.'],
   [/headphone|headset|earbud/,'Headphones provide private audio listening. Check the exact model, wired or wireless connection, device compatibility, fit and whether a microphone is included.'],
-  [/microphone|\\bmic\\b/,'A microphone converts sound into an audio signal for recording or amplification. Check the model marking, connector type and whether cables, a stand or other equipment are included.'],
+  [/microphone|mic/,'A microphone converts sound into an audio signal for recording or amplification. Check the model marking, connector type and whether cables, a stand or other equipment are included.'],
   [/deodorant|anti[ -]?perspirant/,'Deodorant helps control body odour; antiperspirant also helps reduce sweating. Check the exact range, format, pack volume and current label directions.'],
   [/drill|screwdriver|power tool/,'A drill makes holes; some models can also drive screws. Check the exact model, power source, chuck capacity and whether a battery, charger and accessories are included.'],
   [/toilet paper|toilet tissue|toilet rolls?/,'Toilet paper is disposable paper used for personal hygiene. Compare roll count, plies and sheets per roll, and check the package for fragrance or lotion.'],
   [/paint/,'Paint coats and colours surfaces. Check the exact range, approved surfaces, finish, colour, tin volume and manufacturer application instructions.'],
   [/shirt|jeans|dress|clothing|apparel|trousers/,'Clothing fit and comfort depend on garment cut, measurements and fabric. Check the article code, size chart, fabric composition and care label.'],
   [/bookcase|bookshelf|sofa|chair|wardrobe|furniture/,'Furniture provides storage, seating or a work surface according to its design. Check dimensions, materials, assembly requirements and delivery access.'],
-  [/lego|building blocks|puzzle|board game|\\btoy\\b/,'Toys and construction sets support play; contents depend on the exact set. Check the model number, age guidance, included pieces and any small-parts warnings.']
+  [/lego|building blocks|puzzle|board game|toy/,'Toys and construction sets support play; contents depend on the exact set. Check the model number, age guidance, included pieces and any small-parts warnings.']
  ];
  const row=rows.find(([re])=>re.test(t));
  return row?row[1]:'';
