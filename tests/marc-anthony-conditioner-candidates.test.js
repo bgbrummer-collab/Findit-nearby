@@ -60,6 +60,7 @@ test('Cloudflare Shopping Planner API attaches non-exact conditioner variants an
 test('Shopping Planner renders variant choices separately from exact verified retailer offers',async()=>{
  const ui=await readFile(new URL('../shopping-assistant-ui.js',import.meta.url),'utf8');
  const client=await readFile(new URL('../product-intelligence-v2-client.js',import.meta.url),'utf8');
+ const sellers=await readFile(new URL('../exact-retailer-fix.js',import.meta.url),'utf8');
  assert.match(ui,/variantCandidates:/);
  assert.match(ui,/data-choose-variant/);
  assert.match(ui,/selectShoppingVariant/);
@@ -67,4 +68,37 @@ test('Shopping Planner renders variant choices separately from exact verified re
  assert.match(client,/Choose the exact conditioner/);
  assert.match(client,/Stock not verified/);
  assert.match(client,/variantSelectionRequired|variantCandidates/);
+ assert.match(client,/PriceCheck-listed price/);
+ assert.match(client,/retailer page not independently verified/i);
+ assert.match(sellers,/PriceCheck-listed prices/);
+ assert.match(sellers,/stock not verified/);
+});
+
+
+test('exact South African product lookup returns clearly separated PriceCheck price leads when retailer pages cannot be verified',async t=>{
+ const page=[
+  'Comparing 4 offers for Marc Anthony Strictly Curls 3X Moisture Triple Blend Conditioner 250ml',
+  'Dis-Chem','Marc Anthony 3x Moist Conditioner 250ml','R229.99',
+  'Loot.co.za','Marc Anthony Strictly Curls 3x Moisture Triple Blend Conditioner (250ml)','R250.00',
+  'Mopani Pharmacy','Marc Anthony 3x Moisture Conditioner 250ml','R199.90',
+  'takealot.com','Strictly Curls 3X Moist Conditioner 250ML','R206.00',
+  'PriceCheck South Africa'
+ ].join('\n');
+ t.mock.method(globalThis,'fetch',async input=>{
+  const target=String(input);
+  if(target.startsWith('https://r.jina.ai/https://www.pricecheck.co.za/offers/208040553/'))return new Response(page,{status:200,headers:{'content-type':'text/plain'}});
+  if(target.includes('bing.com/search'))return new Response('<rss/>',{status:200,headers:{'content-type':'application/xml'}});
+  return new Response('',{status:404});
+ });
+ const response=await worker.fetch(new Request('https://findit.test/api/product-intelligence-v2',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({identification:{brand:'Marc Anthony',name:'Marc Anthony Strictly Curls Triple Blend Conditioner 250ml',model:'Strictly Curls Triple Blend',object:'conditioner',category:'beauty',retailCategory:'beauty',searchQuery:'Marc Anthony Strictly Curls 3X Moisture Triple Blend Conditioner 250ml',requiresModelConfirmation:false},lat:-25.75,lon:28.19})}),{});
+ const data=await response.json();
+ const lead=(data.priceComparisonOffers||[]).find(x=>x.retailer?.name==='Mopani Pharmacy');
+ assert.ok(lead,JSON.stringify(data));
+ assert.equal(lead.price,199.9);
+ assert.equal(lead.currency,'ZAR');
+ assert.equal(lead.priceComparisonVerified,true);
+ assert.equal(lead.sourcePageVerified,false);
+ assert.equal(lead.availability,null);
+ assert.ok(data.priceComparisonOffers.length>=4,JSON.stringify(data.priceComparisonOffers));
+ assert.equal((data.offers||[]).some(x=>x.retailer?.name==='Mopani Pharmacy'),false,'comparison evidence must not be promoted to a verified retailer page');
 });

@@ -3,10 +3,10 @@
  const valid=v=>{try{const u=new URL(v);return /^https?:$/.test(u.protocol)}catch{return false}};
  const money=(n,c='ZAR')=>{if(n==null||!Number.isFinite(Number(n)))return'Price not published';try{return new Intl.NumberFormat(undefined,{style:'currency',currency:c}).format(Number(n))}catch{return`${c} ${Number(n).toFixed(2)}`}};
  const when=v=>{if(!v)return'';const d=new Date(v);if(Number.isNaN(d.getTime()))return'';return d.toLocaleString([], {dateStyle:'medium',timeStyle:'short'})};
- const byPrice=a=>(Array.isArray(a)?a:[]).filter(x=>Number.isFinite(Number(x?.price))).sort((x,y)=>Number(x.price)-Number(y.price));
+ const byPrice=a=>(Array.isArray(a)?a:[]).filter(x=>x?.price!==null&&x?.price!==undefined&&x?.price!==''&&Number.isFinite(Number(x.price))&&Number(x.price)>0).sort((x,y)=>Number(x.price)-Number(y.price));
  let activeIdentity=null;
  const identityKey=i=>[i?.brand,i?.model,i?.name||i?.object].filter(Boolean).join(' ').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
- function stockLabel(o){const x=String(o?.availability||'').toLowerCase();if(o?.branchStockVerified)return x==='out_of_stock'?'Out of stock at this branch':'In stock at this branch';if(x==='in_stock')return'Available online';if(x==='out_of_stock')return'Out of stock online';if(x==='preorder')return'Pre-order online';return'Online availability not published'}
+ function stockLabel(o){const x=String(o?.availability||'').toLowerCase();if(o?.branchStockVerified)return x==='out_of_stock'?'Out of stock at this branch':'In stock at this branch';if(x==='in_stock')return'Available online';if(x==='out_of_stock')return'Out of stock online';if(x==='preorder')return'Pre-order online';if(x==='backorder')return'Backorder online';return'Online availability not published'}
  function priceLabel(o){if(o?.branchPriceVerified)return'Verified branch price';const s=String(o?.priceScope||'').toLowerCase();if(s.includes('local'))return'Location-dependent online price';if(s.includes('catalog'))return'Retailer catalog price';return'Online price'}
  function stockAction(cap={}){const m=String(cap.branchStock||'');if(m==='pickup_location')return'Check pickup stock';if(m==='in_store_check')return'Check in-store availability';if(m==='store_stock_lookup')return'Check store stock';if(m==='click_collect_location')return'Check Click & Collect';if(m==='location_required')return'Check local stock & price';return''}
  function actionButton(label,action,index,extra=''){return `<button type="button" data-pi-action="${esc(action)}" data-index="${index}" ${extra} style="cursor:pointer">${esc(label)}</button>`}
@@ -41,10 +41,18 @@
   return '<section class="pi-section" id="piVariantChoices"><div class="pi-section-head"><strong>Choose the exact conditioner</strong><span>Several Marc Anthony conditioner variants exist. These are comparison-page offers, not confirmed stock.</span></div><div style="display:grid;gap:10px">'+cards+'</div><p class="pi-meta">Choose the variant that matches your bottle before FindIt compares retailer prices. Different formulas and pack sizes are not treated as the same product.</p></section>';
  }
 
+ function priceComparisonCards(rows){
+  rows=Array.isArray(rows)?rows.filter(o=>o?.priceComparisonVerified===true&&o?.sourcePageVerified===false&&Number(o.price)>0):[];
+  if(!rows.length)return'';
+  return '<section class="pi-section" id="piPriceComparisonLeads"><div class="pi-section-head"><strong>Price comparison leads</strong><span>Listed on PriceCheck South Africa; retailer prices have not been independently checked by FindIt.</span></div>'+rows.slice(0,8).map(o=>{
+   const retailer=o.retailer?.name||o.retailer||'Retailer',title=o.product_name||'Possible exact product listing',price=money(o.price,o.currency||'ZAR'),source=o.comparisonSourceUrl||o.product_url;
+   return '<article class="pi-offer"><div><h4>'+esc(title)+'</h4><p>'+esc(retailer)+'</p><div class="pi-meta"><span>PriceCheck-listed price</span><span>Retailer page not independently verified</span><span>Stock not verified</span></div><div class="pi-actions">'+(valid(source)?'<a href="'+esc(source)+'" target="_blank" rel="noopener noreferrer">View PriceCheck source</a>':'')+'</div></div><div class="pi-price">'+esc(price)+'</div></article>';
+  }).join('')+'</section>';
+ }
  function render(d,i){
   const panel=document.getElementById('productIntelligencePanel'),el=document.getElementById('productIntelligenceResults');if(!panel||!el)return;panel.classList.remove('hidden');window.productIntelligence=d;
   const branches=Array.isArray(d?.verifiedBranches)?d.verifiedBranches.filter(x=>x.branchStockVerified):[],offers=Array.isArray(d?.offers)?d.offers:[],statusMap=new Map((d?.retailerStatus||[]).map(x=>[x.name,x]));let html='';window.productIntelligenceIdentityKey=identityKey(i);activeIdentity=i;
-  html+=comparison(offers);
+  html+=comparison(offers);html+=priceComparisonCards(d?.priceComparisonOffers);
   if(branches.length)html+=`<section class="pi-section"><div class="pi-section-head"><strong>Verified nearby branches</strong><span>Directions, call and address options appear only after branch verification.</span></div>${branches.map((b,n)=>branchCard(b,n)).join('')}</section>`;
   if(offers.length)html+=`<section class="pi-section"><div class="pi-section-head"><strong>Exact product listings</strong><span>Open the exact product, check retailer stock, save, share or copy the result.</span></div>${offers.map((o,n)=>offerCard(o,i,statusMap,n)).join('')}</section>`;
   const fallbacks=fallbackCards(d);
