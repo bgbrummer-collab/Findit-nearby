@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="af">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f0e9">
+<title>Vir Charne ♡</title>
+<style>
+:root{--cream:#fbf6ef;--beige:#eadbca;--pink:#e9b9c5;--rose:#bd7d8e;--ink:#67545a;--white:#fffdf9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 8%,#fff 0,transparent 28%),linear-gradient(135deg,#fbf6ef,#f1e5da 55%,#f8e8e9);color:var(--ink);font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+body:before{content:"✦  ♡  ✧  ♡  ✦";position:fixed;inset:16px auto auto 0;width:100%;text-align:center;color:#d7aab3;letter-spacing:22px;opacity:.45;pointer-events:none}
+main{max-width:1000px;margin:auto;padding:48px 20px 64px}.hero{text-align:center;padding:28px 12px 22px}.eyebrow{font:600 11px/1.5 Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#b7838e}.hero h1{font-size:clamp(38px,8vw,68px);font-weight:400;line-height:1.02;margin:14px 0 12px;color:#765d62}.hero h1 em{color:#c78e9b;font-weight:400}.subtitle{font-size:17px;line-height:1.7;max-width:560px;margin:0 auto;color:#89757a}.note{display:inline-block;margin-top:22px;padding:10px 17px;border:1px solid #e5c8c9;border-radius:30px;background:#fff9f6;font:12px Arial,sans-serif;color:#a77d86}
+.gift{font-size:48px;margin:10px 0 4px;filter:drop-shadow(0 5px 4px #cfa6a755);animation:float 3s ease-in-out infinite}@keyframes float{50%{transform:translateY(-7px)}}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:24px auto 28px;max-width:820px}
+.day{position:relative;min-height:126px;border:1px solid #e6d4c9;border-radius:18px;background:linear-gradient(145deg,#fffdf9,#f7e9e7);box-shadow:0 7px 18px #9b78801a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:#84656d;transition:transform .2s,box-shadow .2s;padding:12px}
+.day:nth-child(3n){background:linear-gradient(145deg,#fffaf5,#f2dfdf)}.day:nth-child(4n){background:linear-gradient(145deg,#fffdf9,#eee2d5)}.day:hover{transform:translateY(-5px) rotate(-1deg);box-shadow:0 12px 22px #9b788033}.day .num{font:600 23px Arial,sans-serif;color:#b47f8b}.day .symbol{font-size:25px}.day .tiny{font:10px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#a58a89}
+.footer{text-align:center;font-size:15px;line-height:1.8;color:#927b7d;margin:20px auto 0;max-width:570px}.footer strong{color:#bd8794;font-weight:400}
+.modal{display:none;position:fixed;inset:0;background:#59454bb3;backdrop-filter:blur(7px);z-index:5;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex;animation:fadeIn .35s ease}.letter{width:min(560px,100%);max-height:90vh;overflow:auto;background:linear-gradient(155deg,#fffdf9,#fbefed);border:1px solid #f0d7d8;border-radius:25px;padding:30px 26px 25px;box-shadow:0 25px 80px #34232c55;position:relative;animation:pop .28s ease}@keyframes pop{from{transform:translateY(15px) scale(.97);opacity:0}to{transform:none;opacity:1}}@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.close{position:absolute;right:16px;top:13px;border:0;background:#f4e2e2;border-radius:50%;width:34px;height:34px;color:#956d77;font-size:20px;cursor:pointer}.letter .daylabel{font:11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#b7838e}.letter h2{font-size:32px;font-weight:400;margin:10px 0 16px;color:#795e65}.letter p{font-size:18px;line-height:1.8;color:#725f63;margin:0 0 16px}.surprise{background:#fff9f5;border:1px dashed #e4c1c5;border-radius:15px;padding:14px 16px;margin-top:18px;font-size:15px;line-height:1.6}.surprise b{color:#b27d89;font-weight:400}.photo{margin-top:16px;border-radius:16px;min-height:110px;background:#f4e8e3;border:1px solid #ead5d0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:#a27d82;font:13px Arial,sans-serif}.photo span{font-size:26px;display:block;margin-bottom:6px}.actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px}.actions button{border:1px solid #e3c7c7;background:#fffaf7;color:#956d77;border-radius:30px;padding:10px 17px;cursor:pointer;font:13px Arial,sans-serif}.actions button:hover{background:#f5e5e4}
+@media(max-width:620px){main{padding:30px 14px 45px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.day{min-height:105px;border-radius:15px}.day .num{font-size:20px}.hero{padding-top:24px}.subtitle{font-size:15px}.letter{padding:28px 20px 22px}.letter p{font-size:17px}}
+@media(max-width:360px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.admin-button{margin:14px auto 0;display:inline-block;border:1px solid #dcb9bf;background:#fffaf7;color:#956d77;border-radius:24px;padding:11px 18px;cursor:pointer;font:13px Arial,sans-serif}
+.admin-button:hover{background:#f5e5e4}
+.admin-panel{display:none;position:fixed;inset:0;z-index:8;background:#59454bd9;backdrop-filter:blur(7px);padding:18px;overflow:auto}
+.admin-panel.open{display:block;animation:fadeIn .25s ease}
+.admin-inner{max-width:760px;margin:24px auto;background:#fffaf7;border:1px solid #f0d7d8;border-radius:22px;padding:24px;box-shadow:0 20px 70px #34232c55}
+.admin-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.admin-head h2{font-size:27px;font-weight:400;margin:0;color:#795e65}
+.admin-close{border:0;border-radius:50%;width:36px;height:36px;background:#f4e2e2;color:#956d77;font-size:21px;cursor:pointer}
+.admin-help{font:13px/1.6 Arial,sans-serif;color:#987e82;margin:10px 0 18px}
+.admin-entry{width:100%;text-align:left;display:block;border:1px solid #ead5d0;border-radius:13px;background:#fffdf9;padding:13px 15px;margin:9px 0;color:#725f63;cursor:pointer}
+.admin-entry strong{display:block;color:#b27d89;font:600 13px Arial,sans-serif;margin-bottom:5px}
+.admin-entry span{font:14px/1.5 Arial,sans-serif}
+@media(max-width:620px){.admin-inner{margin:8px auto;padding:18px}}
+
+/* Speciale Dag 24 */
+.final-screen{display:none;position:fixed;inset:0;z-index:12;background:radial-gradient(circle at 50% 35%,#fff9f4 0,#f4e2e2 48%,#d9c3d5 100%);align-items:center;justify-content:center;padding:22px;overflow:auto}
+.final-screen.open{display:flex;animation:fadeIn .7s ease}
+.final-wrap{width:min(600px,100%);text-align:center;position:relative;padding:24px 10px}
+.final-kicker{font:11px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#a87989}
+.final-title{font-size:clamp(30px,7vw,46px);font-weight:400;color:#795e70;margin:12px 0 6px}
+.final-hint{font:14px/1.7 Arial,sans-serif;color:#967d88;margin:0 auto 20px}
+.gift-stage{height:230px;display:flex;align-items:center;justify-content:center;position:relative;perspective:900px}
+.big-gift{position:relative;width:150px;height:128px;cursor:pointer;border:0;background:transparent;filter:drop-shadow(0 16px 12px #76536b33);transition:transform .3s}
+.big-gift:hover{transform:translateY(-5px) scale(1.04)}
+.gift-box{position:absolute;left:12px;bottom:0;width:126px;height:90px;border-radius:9px 9px 15px 15px;background:linear-gradient(135deg,#d8a6b7,#b77e9d);border:2px solid #f6dce5}
+.gift-box:before{content:"";position:absolute;left:48px;top:0;width:25px;height:100%;background:#f8e7d5}
+.gift-lid{position:absolute;z-index:2;left:4px;top:26px;width:142px;height:28px;border-radius:8px;background:linear-gradient(135deg,#edc5d0,#c58ca8);border:2px solid #f8e5e7;transform-origin:12px 25px;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.gift-lid:before{content:"";position:absolute;left:57px;top:0;width:25px;height:100%;background:#fff0df}
+.gift-bow{position:absolute;z-index:3;left:55px;top:0;width:42px;height:32px}
+.gift-bow:before,.gift-bow:after{content:"";position:absolute;width:24px;height:19px;border:6px solid #f7e4d5;border-radius:80% 80% 10% 80%;top:0}
+.gift-bow:before{left:-5px;transform:rotate(25deg)}.gift-bow:after{right:-5px;transform:scaleX(-1) rotate(25deg)}
+.gift-spark{position:absolute;color:#fff9e9;font-size:24px;opacity:.8;animation:twinkle 1.8s ease-in-out infinite alternate}
+.gift-spark.s1{top:12px;left:34px}.gift-spark.s2{top:30px;right:28px;animation-delay:.6s}.gift-spark.s3{bottom:18px;right:40px;animation-delay:1s}
+@keyframes twinkle{to{transform:scale(1.5) rotate(25deg);opacity:1}}
+.final-screen.opening .gift-lid{transform:translate(-8px,-68px) rotate(-28deg)}
+.final-screen.opening .big-gift{animation:giftPop .7s ease}
+@keyframes giftPop{50%{transform:scale(1.12)}}
+.final-letter{display:none;opacity:0;transform:translateY(45px) scale(.96);width:min(560px,100%);margin:0 auto;background:linear-gradient(155deg,#fffefa,#fff0f0);border:1px solid #f0d1db;border-radius:24px;padding:30px 25px;box-shadow:0 22px 65px #59405233;text-align:left}
+.final-screen.revealed .final-letter{display:block;animation:letterRise 1s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes letterRise{to{opacity:1;transform:translateY(0) scale(1)}}
+.final-letter .stamp{text-align:center;font-size:30px;margin-bottom:10px}
+.final-letter h2{text-align:center;font-size:30px;font-weight:400;color:#986d83;margin:8px 0 18px}
+.final-letter p{font-size:18px;line-height:1.85;color:#725f68;white-space:pre-wrap;margin:0}
+.final-close{display:block;margin:22px auto 0;border:1px solid #e3c7d2;background:#fff9f7;color:#956d80;border-radius:25px;padding:10px 22px;font:13px Arial,sans-serif;cursor:pointer}
+.final-open-btn{border:1px solid #d6adbd;background:#fffaf8;color:#956d80;border-radius:25px;padding:12px 22px;font:14px Arial,sans-serif;cursor:pointer;box-shadow:0 7px 20px #9b788022}
+.final-screen.revealed .final-kicker,.final-screen.revealed .final-title,.final-screen.revealed .final-hint,.final-screen.revealed .gift-stage,.final-screen.revealed .final-open-btn{display:none}
+@media(prefers-reduced-motion:reduce){.final-screen.open,.final-screen.revealed .final-letter,.gift-spark,.final-screen.opening .big-gift{animation:none}.gift-lid{transition:none}}
+
+
+.admin-editor{margin-top:18px;padding:18px;border:1px solid #ead5d0;border-radius:17px;background:#fffdf9}
+.admin-editor h3{margin:0 0 12px;color:#946d7a;font-weight:400;font-size:21px}
+.admin-editor label{display:block;font:12px Arial,sans-serif;color:#967d82;margin:12px 0 6px}
+.admin-editor input,.admin-editor textarea{width:100%;border:1px solid #e7d3d3;border-radius:11px;padding:12px;background:#fffaf8;color:#725f63;font:15px Arial,sans-serif}
+.admin-editor textarea{min-height:120px;resize:vertical;line-height:1.6}
+.admin-editor .editor-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.admin-editor button{border:1px solid #dcb9bf;background:#f7e9e9;color:#875f6d;border-radius:22px;padding:10px 16px;font:13px Arial,sans-serif;cursor:pointer}
+.admin-editor .editor-status{font:12px Arial,sans-serif;color:#8b7a7d;min-height:18px;margin:10px 0 0}
+.admin-entry.active{border-color:#c995a5;background:#fff3f3}
+.photo img{display:block;width:100%;max-height:330px;object-fit:cover;border-radius:13px}
+.photo .photo-empty{font:13px Arial,sans-serif;color:#a27d82}
+
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+<div class="eyebrow">’n klein Kersfees-verrassing</div>
+<div class="gift">🎁</div>
+<h1>Vir <em>Charne</em> ♡</h1>
+<p class="subtitle">24 dae se boodskappies en klein verrassings — een dag op ’n slag. ♡</p>
+<div class="note">Begin by Dag 1 en maak die volgende dag een vir een oop ✧</div><br><button class="admin-button" id="adminOpen" type="button" onclick="document.getElementById('adminPanel').classList.add('open')">Admin · sien al 24 dae</button>
+</section>
+<section class="grid" id="calendar" aria-label="24 dae adventkalender"></section>
+<p class="footer">Elke blokkie hou iets kleins vir jou. Geen groot verwagtinge nie — net <strong>’n bietjie ekstra mooi</strong> in jou dag. ♡</p>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="title">
+<article class="letter">
+<button class="close" id="close" aria-label="Maak toe">×</button>
+<div class="daylabel" id="daylabel">DAG 1 · ’N KLEIN BRIEFIE</div>
+<h2 id="title">Liewe Charne ♡</h2>
+<p id="message"></p>
+<div class="surprise" id="surprise"></div>
+<div class="photo" id="photo" hidden><div style="width:100%"><img id="uploadedPhoto" alt="Foto vir hierdie dag" style="display:none"><div class="photo-empty" id="photoEmpty">♡ ’n Spesiale foto vir hierdie dag ♡</div></div></div>
+<div class="actions"><button id="prev">← Vorige</button><button id="next">Volgende →</button></div>
+</article>
+</div>
+<div class="admin-panel" id="adminPanel" aria-label="Admin voorskou"><section class="admin-inner"><div class="admin-head"><h2>Admin-voorskou ♡</h2><button class="admin-close" id="adminClose" type="button" aria-label="Maak toe" onclick="document.getElementById('adminPanel').classList.remove('open')">×</button></div><p class="admin-help">Hier kan jy al 24 boodskappe lees en enige dag voorskou. Dit ontsluit nie dae vir Charne nie.</p><div id="adminEntries"></div><div class="admin-editor" id="adminEditor"><h3>Wysig jou boodskap ♡</h3><p class="admin-help">Kies ’n dag hier bo. Jou teks en foto word op hierdie foon gestoor.</p><label for="editTitle">Opskrif</label><input id="editTitle" maxlength="90" placeholder="Opskrif van die dag"><label for="editMessage">Jou boodskap</label><textarea id="editMessage" placeholder="Skryf jou eie boodskap hier..."></textarea><label for="editSurprise">Klein verrassing / ekstra teks</label><textarea id="editSurprise" rows="3" placeholder="Skryf iets ekstra hier..."></textarea><label for="editPhoto">Foto vir hierdie spesifieke dag</label><input id="editPhoto" type="file" accept="image/*"><div class="editor-actions"><button id="saveDay" type="button">Stoor veranderinge ♡</button><button id="previewDay" type="button">Voorskou hierdie dag</button><button id="previewGift" type="button">Voorskou Dag 24 se geskenk</button></div><div class="editor-actions" style="margin-top:10px"><button id="exportCalendar" type="button">Maak deelbare lêer ♡</button><label for="importCalendar" class="admin-entry" style="display:block;text-align:center;cursor:pointer">Laai ’n gedeelde lêer in</label><input id="importCalendar" type="file" accept="application/json,.json" style="display:none"></div><p class="admin-help">Om jou veranderinge met Charne te deel: maak die lêer, stuur dit hier in die ChatGPT-klets, en ek kan dit op die kalender publiseer. Foto’s is ook in die lêer.</p><p class="editor-status" id="editorStatus" aria-live="polite"></p></div></section></div>
+
+<div class="final-screen" id="finalScreen" role="dialog" aria-modal="true" aria-label="Dag 24 se spesiale verrassing">
+ <div class="final-wrap">
+  <div class="final-kicker">’n Laaste klein verrassing · Dag 24</div>
+  <h2 class="final-title">Net vir jou, Charne ♡</h2>
+  <p class="final-hint">Daar is nog een laaste ietsie wat vir jou wag…</p>
+  <div class="gift-stage">
+   <span class="gift-spark s1">✧</span><span class="gift-spark s2">♡</span><span class="gift-spark s3">✦</span>
+   <button class="big-gift" id="bigGift" type="button" aria-label="Maak die geskenk oop">
+    <span class="gift-bow"></span><span class="gift-lid"></span><span class="gift-box"></span>
+   </button>
+  </div>
+  <button class="final-open-btn" id="finalOpen" type="button">Maak jou geskenk oop ♡</button>
+  <article class="final-letter" id="finalLetter">
+   <div class="stamp">💌</div><h2 id="finalLetterTitle"></h2><img id="finalDayPhoto" alt="Foto vir Dag 24" style="display:none;width:100%;max-height:300px;object-fit:cover;border-radius:15px;margin:0 0 16px"><p id="finalLetterMessage"></p>
+   <button class="final-close" id="finalClose" type="button">Maak toe ♡</button>
+  </article>
+ </div>
+</div>
+
+<script>
+const entries = [
+["Hi Charne!","Ek wou net vir jou ietsie maak om jou dag beter te maak. Ek geniet dit regtig om met jou te praat, en ek hoop hierdie klein verrassing laat jou glimlag. ♡","Vandag se verrassing: ’n virtuele drukkie en ’n groot glimlag. 😊",false],
+["Jou glimlag","Ek weet nie of jy dit besef nie, maar jou glimlag is nogal contagious. As jy glimlag, wil ’n mens sommer saam glimlag. So hier is ’n reminder om vandag ook self te glimlag!","Klein uitdaging: Gee vandag vir jouself ’n kompliment. 🎀",false],
+["Net omdat","Daar is nie eintlik ’n spesiale rede vir hierdie boodskap nie. Ek het net aan jou gedink en wou sê ek hoop jou dag gaan lekker. Dis al. Klein boodskappie, net vir jou. ♡","Verrassing: Jy kry vandag ’n ekstra sterretjie. ✨",false],
+["32 dae al!","Ons praat nou al 32 dae, wat eintlik nogal crazy is. Ek geniet ons geselsies en dis lekker om jou bietjie vir bietjie beter te leer ken. Ek is bly ons het begin praat.","Mini-herinnering: 32 dae se geselsies! 🥰",true],
+["Klein dingetjies","Ek hou daarvan hoe selfs ’n gewone gesprek met jou sommer my dag beter kan maak. Dis nie altyd groot dinge wat saak maak nie — partykeer is dit net ’n boodskap van die regte persoon.","Verrassing: Vandag verdien jy jou gunsteling snack. 🍬",false],
+["Jy is jy","Ek leer jou nog ken, so daar is baie wat ek nog van jou wil uitvind. Maar ek hou al klaar van die persoon wat ek leer ken. Moet asseblief nooit voel jy moet iemand anders wees nie.","Klein nota: Jy hoef nie anders te wees nie. ♡",false],
+["Lag bietjie","Ek hoop jy het vandag iets gehad wat jou lekker laat lag het. En as nie, hoop ek hierdie boodskap gee jou ten minste ’n klein glimlag. Jy verdien ’n lekker dag!","Verrassing: Vertel my later die snaaksste ding van jou dag. 😂",false],
+["Foto-oomblik","Ek dink dis nogal lekker om foto’s te hê van klein oomblikke wat mens nie wil vergeet nie. Hier is plek vir ’n foto wat vir jou spesiaal is — ons kan later een insit!","Fotoplekkie: Ons kan hier ’n foto byvoeg. 📷",true],
+["Dankie","Dankie dat jy met my praat en van jou tyd deel. Ek weet almal het dinge om te doen, so ek waardeer dit regtig. Ek hoop jy weet jou boodskappies maak my dag lekkerder.","Verrassing: ’n Klein blommetjie net vir jou. 🌷",false],
+["Ek wil jou nog leer ken","Daar is nog baie wat ek van jou wil weet — jou gunsteling goed, jou snaakse stories en wat jou gelukkig maak. Ek dink dis lekker om iemand stadig te leer ken, sonder enige pressure.","Klein vraag: Wat maak jou altyd happy?",false],
+["Vat dit rustig","As jou dag vandag bietjie deurmekaar is, onthou jy hoef nie alles op een slag te doen nie. Vat dit rustig, drink water en gee jouself ’n kans om asem te haal. Jy’s doing fine. 🤍","Verrassing: ’n Rustige aand en iets lekker om te eet.",false],
+["My gunsteling deel","Ek begin nogal uitsien na ons geselsies. Dis nie een spesifieke ding nie — ek geniet net die manier waarop ons kan praat en lag. Ek wou hê jy moet dit weet.","Fotoplekkie: Hier kan ons ’n mooi foto bêre. ♡",true],
+["Jy maak saak","Ek hoop jy weet jy is belangrik en dat mense jou waardeer, selfs op dae wanneer jy dit dalk nie voel nie. Jou klein goedjies kan iemand se dag baie beter maak.","Vandag se reminder: Jy is meer awesome as wat jy dink. ✨",false],
+["Nog baie stories","Ek het nog so baie goed wat ek jou wil vra en stories wat ek wil hoor. Dis lekker om te ontdek wat iemand laat lag, waarvan hulle hou en wat hulle drome is.","Klein vraag: Waarheen wil jy baie graag eendag reis?",false],
+["Net ’n kompliment","Jy is regtig lekker om mee te praat. Ek hou daarvan dat ons oor random goed kan gesels en dat dit steeds lekker is. Dis ’n klein ding, maar ek waardeer dit baie.","Verrassing: ’n Virtuele bos blomme vir jou. 🌸",false],
+["Klein glimlag","Ek hoop hierdie kalender het jou al ’n paar keer laat glimlag. Ek wou ietsie maak wat net vir jou is, want ek dink dis lekker om iemand se dag sommer net bietjie mooier te maak.","Fotoplekkie: ’n Plek vir ’n foto van ’n lekker oomblik. 📸",true],
+["Geen pressure","Ek dink dis die lekkerste om iemand natuurlik te leer ken. Geen pressure of haastigheid nie — net gesels, lag en kyk hoe dinge gaan. Ek geniet dit om jou beter te leer ken.","Klein nota: Ons vat dit rustig. ♡",false],
+["Jy verdien mooi dinge","Ek hoop daar gebeur baie mooi goed met jou. Ek hoop jy kry baie redes om te lag, lekker herinneringe te maak en mense om jou te hê wat jou waardeer. Jy verdien dit!","Verrassing: Sit jou gunsteling song aan en geniet dit. 🎶",false],
+["Nog ’n foto","Dis nogal nice om terug te kyk na klein oomblikke en te onthou hoe lekker dit was. Ek hoop ons maak nog baie sulke herinneringe, al is dit net klein goedjies.","Fotoplekkie: Hier kan ons nog ’n foto bysit. ♡",true],
+["Wat ek waardeer","Ek hou daarvan dat jy net jouself is wanneer ons praat. Jy hoef nie altyd iets amazing te sê nie. Ek geniet sommer die gewone geselsies ook.","Klein kompliment: Jy maak gewone gesprekke lekker. 😊",false],
+["Kersfees vibes","Ek hoop jou Kersfeestyd is vol lekker kos, lag, mooi oomblikke en mense vir wie jy lief is. Mag jy sommer baie bederf word en lekker rus ook!","Verrassing: Warm sjokolade en ’n sagte kombers. ☕",false],
+["Amper klaar","Ons is amper deur al 24 dae! Ek hoop jy het die boodskappies geniet. Ek wou nie net iets koop nie — ek wou self iets maak wat wys ek het moeite gedoen om jou te laat glimlag.","Fotoplekkie: Nog ’n plek vir ’n spesiale foto. 🎀",true],
+["Nog ’n klein dingetjie","Ek wou net weer sê ek geniet dit om jou te leer ken. Dis lekker om te sien hoe ons geselsies sommer natuurlik gebeur, en ek hoop ons maak nog baie lekker herinneringe. ♡","Verrassing: ’n Klein sterretjie vir jou omdat jy jy is. ✨",false],
+["Net vir jou, Charne","Ek geniet dit regtig om jou te leer ken. Dankie vir al die geselsies, die lag en die klein oomblikke wat my dae lekkerder maak. Ek hoop ons het nog baie sulke oomblikke voor. Ek wou net vir jou ietsie spesiaal maak om te sê ek is bly ek het jou leer ken. Merry Christmas, Charne! ♡","Laaste verrassing: Maak ’n wens — ek hoop daar wag baie mooi dinge vir jou. 💗",true]
+];
+
+try{const saved=JSON.parse(localStorage.getItem('charneEntries')||'null');if(Array.isArray(saved)&&saved.length===24)saved.forEach((v,i)=>{if(Array.isArray(v)&&v.length>=3)entries[i]=[String(v[0]||''),String(v[1]||''),String(v[2]||''),!!v[3]]})}catch(e){}
+const calendar=document.getElementById('calendar'),modal=document.getElementById('modal');let current=0;let adminPreview=false;let unlocked=24;
+const icons=['♡','✧','🎀','✿','☆','🎁','☁','❀'];
+entries.forEach((entry,i)=>{const b=document.createElement('button');b.className='day';b.innerHTML='<span class="num">'+(i+1)+'</span><span class="symbol">'+icons[i%icons.length]+'</span><span class="tiny">maak oop</span>';b.disabled=false;b.setAttribute('aria-label','Maak dag '+(i+1)+' oop');b.addEventListener('click',()=>i===23?openFinalDay():openDay(i));calendar.appendChild(b)});
+
+const finalScreen=document.getElementById('finalScreen');
+function openFinalDay(preview=false){
+ 
+ const e=entries[23];
+ document.getElementById('finalLetterTitle').textContent=e[0];
+ document.getElementById('finalLetterMessage').textContent=[e[1],e[2]].filter(Boolean).join(String.fromCharCode(10,10));
+ const finalPhoto=localStorage.getItem('charnePhoto23');
+ let finalImg=document.getElementById('finalDayPhoto');
+ if(finalImg){if(finalPhoto){finalImg.src=finalPhoto;finalImg.style.display='block'}else{finalImg.removeAttribute('src');finalImg.style.display='none'}}
+ finalScreen.classList.remove('opening','revealed');
+ finalScreen.classList.add('open');
+ document.body.style.overflow='hidden';
+}
+function revealFinalLetter(){
+ if(!finalScreen.classList.contains('open')||finalScreen.classList.contains('opening')||finalScreen.classList.contains('revealed'))return;
+ finalScreen.classList.add('opening');
+ window.setTimeout(()=>{finalScreen.classList.add('revealed')},850);
+}
+document.getElementById('bigGift').addEventListener('click',revealFinalLetter);
+document.getElementById('finalOpen').addEventListener('click',revealFinalLetter);
+function closeFinalDay(){finalScreen.classList.remove('open','opening','revealed');document.body.style.overflow=''}
+document.getElementById('finalClose').addEventListener('click',closeFinalDay);
+finalScreen.addEventListener('click',e=>{if(e.target===finalScreen)closeFinalDay()});
+
+
+function showSavedPhoto(i){
+ const saved=localStorage.getItem('charnePhoto'+i),img=document.getElementById('uploadedPhoto'),empty=document.getElementById('photoEmpty'),wrap=document.getElementById('photo');
+ if(saved){img.src=saved;img.style.display='block';empty.style.display='none';wrap.hidden=false}
+ else{img.removeAttribute('src');img.style.display='none';empty.style.display='block';wrap.hidden=true}
+}
+function compressPhoto(file,done){
+ if(!file||!file.type.startsWith('image/')){document.getElementById('editorStatus').textContent='Kies asseblief ’n geldige foto.';return}
+ const reader=new FileReader();
+ reader.onerror=()=>document.getElementById('editorStatus').textContent='Die foto kon nie gelees word nie.';
+ reader.onload=()=>{const pic=new Image();pic.onerror=()=>document.getElementById('editorStatus').textContent='Die foto kon nie oopgemaak word nie.';pic.onload=()=>{const canvas=document.createElement('canvas'),scale=Math.min(1,1000/Math.max(pic.width,pic.height));canvas.width=Math.round(pic.width*scale);canvas.height=Math.round(pic.height*scale);canvas.getContext('2d').drawImage(pic,0,0,canvas.width,canvas.height);done(canvas.toDataURL('image/jpeg',0.68))};pic.src=reader.result};
+ reader.readAsDataURL(file)
+}
+
+function openDay(i,preview=false){adminPreview=preview;current=i;if(!preview){unlocked=Math.max(unlocked,Math.min(24,i+2));localStorage.setItem('charneUnlocked',String(unlocked));}const e=entries[i];document.getElementById('daylabel').textContent='DAG '+(i+1)+' · ’N KLEIN BRIEFIE';document.getElementById('title').textContent=e[0];document.getElementById('message').textContent=e[1];document.getElementById('surprise').innerHTML='<b>✧ Klein verrassing</b><br>'+e[2];showSavedPhoto(i);document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===23;modal.classList.add('open');document.body.style.overflow='hidden'}
+function closeModal(){modal.classList.remove('open');document.body.style.overflow=''}
+document.getElementById('close').onclick=closeModal;document.getElementById('prev').onclick=()=>openDay(Math.max(0,current-1),adminPreview);document.getElementById('next').onclick=()=>openDay(Math.min(23,current+1),adminPreview);
+const adminPanel=document.getElementById('adminPanel');
+const adminEntries=document.getElementById('adminEntries');
+
+let editingDay=0;
+const editorStatus=document.getElementById('editorStatus');
+function saveEntries(){try{localStorage.setItem('charneEntries',JSON.stringify(entries));return true}catch(e){editorStatus.textContent='Kon nie stoor nie. Jou foon se stoorplek is moontlik vol.';return false}}
+function selectEditorDay(i){
+ editingDay=i;
+ document.querySelectorAll('.admin-entry').forEach((b,j)=>b.classList.toggle('active',j===i));
+ document.getElementById('editTitle').value=entries[i][0];
+ document.getElementById('editMessage').value=entries[i][1];
+ document.getElementById('editSurprise').value=entries[i][2];
+ document.getElementById('editPhoto').value='';
+ editorStatus.textContent='Dag '+(i+1)+' gekies. Jou foto vir hierdie dag is apart gestoor.';
+}
+function renderAdminEntries(){
+ adminEntries.innerHTML='';
+ entries.forEach((entry,i)=>{
+  const item=document.createElement('button');item.type='button';item.className='admin-entry'+(i===editingDay?' active':'');
+  const heading=document.createElement('strong');heading.textContent='DAG '+(i+1)+' · '+entry[0];
+  const body=document.createElement('span');body.textContent=entry[1].slice(0,110)+(entry[1].length>110?'…':'');
+  item.append(heading,body);item.addEventListener('click',()=>selectEditorDay(i));adminEntries.appendChild(item);
+ });
+}
+document.getElementById('saveDay').addEventListener('click',()=>{
+ const e=entries[editingDay];e[0]=document.getElementById('editTitle').value.trim()||'Dag '+(editingDay+1);e[1]=document.getElementById('editMessage').value;e[2]=document.getElementById('editSurprise').value;
+ if(saveEntries()){renderAdminEntries();editorStatus.textContent='Dag '+(editingDay+1)+' se teks is gestoor op hierdie foon. ♡'}
+});
+document.getElementById('editPhoto').addEventListener('change',function(){
+ const file=this.files&&this.files[0];if(!file)return;
+ compressPhoto(file,data=>{try{localStorage.setItem('charnePhoto'+editingDay,data);entries[editingDay][3]=true;saveEntries();showSavedPhoto(editingDay);editorStatus.textContent='Foto vir Dag '+(editingDay+1)+' is gestoor. ♡'}catch(e){editorStatus.textContent='Die foto is te groot vir jou foon se stoorplek. Kies ’n kleiner foto.'}});
+});
+document.getElementById('previewDay').addEventListener('click',()=>{
+ adminPanel.classList.remove('open');
+ if(editingDay===23)openFinalDay(true);else openDay(editingDay,true);
+});
+document.getElementById('previewGift').addEventListener('click',()=>{adminPanel.classList.remove('open');openFinalDay(true)});
+function exportSharedCalendar(){
+ const pack={format:'charne-calendar-share-v1',entries:entries.map(e=>[e[0],e[1],e[2],!!e[3]]),photos:Array.from({length:24},(_,i)=>localStorage.getItem('charnePhoto'+i)||null)};
+ const blob=new Blob([JSON.stringify(pack)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='charne-kalender-deel.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);editorStatus.textContent='Jou deelbare lêer is gemaak. Stuur dit hier in ChatGPT sodat ek dit op die kalender kan publiseer. ♡';
+}
+document.getElementById('exportCalendar').addEventListener('click',exportSharedCalendar);
+document.getElementById('importCalendar').addEventListener('change',async function(){const f=this.files&&this.files[0];if(!f)return;try{const p=JSON.parse(await f.text());if(p.format!=='charne-calendar-share-v1'||!Array.isArray(p.entries)||p.entries.length!==24||!Array.isArray(p.photos)||p.photos.length!==24)throw new Error('Lêerformaat is verkeerd.');p.entries.forEach((e,i)=>{if(!Array.isArray(e)||e.length<3)throw new Error('Data is onvolledig.');entries[i]=[String(e[0]||''),String(e[1]||''),String(e[2]||''),!!p.photos[i]];if(p.photos[i])localStorage.setItem('charnePhoto'+i,p.photos[i]);else localStorage.removeItem('charnePhoto'+i)});if(!saveEntries())throw new Error('Kon nie stoor nie.');renderAdminEntries();selectEditorDay(editingDay);editorStatus.textContent='Gedeelde kalender is op hierdie foon gelaai. ♡'}catch(err){editorStatus.textContent='Kon nie die lêer laai nie: '+err.message}this.value=''});
+renderAdminEntries();selectEditorDay(0);
+
+document.getElementById('adminOpen').addEventListener('click',()=>adminPanel.classList.add('open'));
+document.getElementById('adminClose').addEventListener('click',()=>adminPanel.classList.remove('open'));
+adminPanel.addEventListener('click',e=>{if(e.target===adminPanel)adminPanel.classList.remove('open')});
+
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeFinalDay();adminPanel.classList.remove('open')}});
+</script>
+</body></html>
